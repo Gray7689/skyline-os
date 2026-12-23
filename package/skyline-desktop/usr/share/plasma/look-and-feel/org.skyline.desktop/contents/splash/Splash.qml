@@ -1,9 +1,9 @@
-// SkyLine login splash: the logo on a peach sky with a small progress bar.
+// VorcaOS login splash: the white logo on black, with five dots running in a circle.
 import QtQuick
 
 Rectangle {
     id: root
-    color: "#FFD8CC"
+    color: "black"
 
     // Set by Plasma while the desktop loads (1 to 6).
     property int stage
@@ -11,30 +11,35 @@ Rectangle {
     Image {
         id: logo
         anchors.centerIn: parent
-        anchors.verticalCenterOffset: -32
+        anchors.verticalCenterOffset: -50
         source: "images/logo.svg"
-        sourceSize.width: 168
-        sourceSize.height: 168
-        smooth: true
+        sourceSize.width: 150
+        sourceSize.height: 150
+        opacity: 0
+        scale: 0.94
+        NumberAnimation on opacity { to: 1; duration: 500; easing.type: Easing.OutCubic }
+        NumberAnimation on scale { to: 1; duration: 700; easing.type: Easing.OutCubic }
     }
 
-    Rectangle {
-        id: track
-        width: 220
-        height: 8
-        radius: 4
-        color: "#FFC3B2"
-        anchors.top: logo.bottom
-        anchors.topMargin: 44
+    Item {
+        width: 44
+        height: 44
         anchors.horizontalCenter: parent.horizontalCenter
-
-        Rectangle {
-            height: parent.height
-            radius: 4
-            color: "#23264A"
-            width: parent.width * Math.min(1, Math.max(0.08, root.stage / 6))
-            Behavior on width {
-                NumberAnimation { duration: 300; easing.type: Easing.InOutQuad }
+        anchors.top: logo.bottom
+        anchors.topMargin: 70
+        Repeater {
+            model: 5
+            Item {
+                id: arm
+                required property int index
+                anchors.fill: parent
+                Rectangle { x: 20; width: 5; height: 5; radius: 2.5; color: "white" }
+                SequentialAnimation on rotation {
+                    loops: Animation.Infinite
+                    PauseAnimation { duration: arm.index * 110 }
+                    NumberAnimation { from: 0; to: 360; duration: 1300; easing.type: Easing.InOutCubic }
+                    PauseAnimation { duration: (5 - arm.index) * 110 }
+                }
             }
         }
     }

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""SkyLine Setup: a friendly first start. Language, internet, sky, desktop, apps and Puff.
+"""VorcaOS Setup: a friendly first start. Language, internet, sky, desktop, apps and Puff.
 
 Usage: skyline-setup [--page N]
 Opens by itself the first time someone logs in. Run it again any time from
-SkyLine Settings > About, or by typing skyline-setup.
+VorcaOS Settings > About, or by typing skyline-setup.
 """
 import os
 import sys
@@ -66,8 +66,8 @@ class LanguagePage:
             self.group.addButton(b)
             row.addWidget(b)
         row.addStretch(1)
-        self.widget = body(note(tr("Let's get SkyLine ready together. It takes about a minute, and you can "
-                                   "change everything later in SkyLine Settings.")),
+        self.widget = body(note(tr("Let's get VorcaOS ready together. It takes about a minute, and you can "
+                                   "change everything later in VorcaOS Settings.")),
                            section(tr("Pick your language")), row)
 
     def pick(self, code):
@@ -110,7 +110,7 @@ class InternetPage:
         self.wifi.hide()
         self.widget = body(self.status, self.wifi,
                            note(tr("Using a cable? Then you're probably online already. No internet right now? "
-                                   "Press Next: SkyLine works offline too.")))
+                                   "Press Next: VorcaOS works offline too.")))
         QTimer.singleShot(300, self.check)
 
     def check(self):
@@ -211,14 +211,14 @@ class DesktopPage:
 
     def __init__(self, wizard):
         self.wizard = wizard
-        self.layout = "shell"
+        self.layout = "vorca"
         grid = QGridLayout()
         grid.setSpacing(10)
         self.group = QButtonGroup()
-        order = ["shell", "classic", "dock", "minimal"]
+        order = ["vorca", "shell", "classic", "dock", "minimal"]
         for i, name in enumerate(order):
             label = sk.LAYOUTS[name].split(":")[0]
-            if name == "shell":
+            if name == "vorca":
                 label += "  ★"
             pm = QPixmap(str(sk.PREVIEWS / f"layout-{name}.png"))
             if pm.isNull():
@@ -230,16 +230,20 @@ class DesktopPage:
             self.group.addButton(b)
             grid.addWidget(b, i // 2, i % 2)
         grid.setColumnStretch(2, 1)
-        self.dots = QRadioButton(tr("SkyLine: three round buttons, colors follow the sky"))
+        self.dots = QRadioButton(tr("VorcaOS: three round buttons, colors follow the sky"))
         self.breeze = QRadioButton(tr("Breeze: KDE's classic look"))
         self.dots.setChecked(True)
         self.left = QCheckBox(tr("Window buttons on the left"))
         self.left.setChecked(True)
-        self.widget = body(note(tr("★ SkyLine Shell is SkyLine's own desktop: a top bar with the sky, and a dock with "
-                                   "the Cloud Menu, your apps and Puff.")), grid,
+        self.widget = body(note(tr("★ VorcaOS is a black bar at the bottom with a Start menu, search and square "
+                                   "windows. The window style below is for the other layouts.")), grid,
                            section(tr("Window style")), self.dots, self.breeze, self.left)
 
     def leave(self):
+        if self.layout == "vorca":
+            if sk.current_layout() != "vorca":
+                sk.set_layout("vorca")
+            return True
         sk.start("skyline-windows", "skyline" if self.dots.isChecked() else "breeze")
         QTimer.singleShot(800, lambda: sk.start("skyline-windows", "left" if self.left.isChecked() else "right"))
         if self.layout != sk.current_layout():
@@ -263,7 +267,7 @@ class AppsPage:
             box.setChecked(app_id in DEFAULT_APPS or app_id == "nvidia")
             self.boxes[app_id] = box
             grid.addWidget(box, i // 2, i % 2)
-        self.widget = body(note(tr("Tick what you use. SkyLine installs them in a window while you finish here "
+        self.widget = body(note(tr("Tick what you use. VorcaOS installs them in a window while you finish here "
                                    "(it may ask for your password).")), grid)
         QTimer.singleShot(200, lambda: in_background(self.wizard, sk.installed_apps, then=self.mark))
 
@@ -300,7 +304,7 @@ class PuffPage:
                     "your own key and I can chat about anything: Claude, OpenAI, NVIDIA, Groq, Gemini, OpenRouter, "
                     "or Ollama on this computer (free, no key).")),
             row, self.status,
-            note(tr("No key? No problem: press Next. You can connect one later in SkyLine Settings > Assistant.")))
+            note(tr("No key? No problem: press Next. You can connect one later in VorcaOS Settings > Assistant.")))
         self.refresh()
 
     def refresh(self):
@@ -327,7 +331,7 @@ class DonePage:
         tips = note("• " + tr("Press the Windows key to open the Cloud Menu: apps, search and the sky.") + "\n"
                     "• " + tr("Click Puff in the dock to ask for anything.") + "\n"
                     "• " + tr("Click the sky in the top bar for quick switches.") + "\n"
-                    "• " + tr("Change anything later in SkyLine Settings."))
+                    "• " + tr("Change anything later in VorcaOS Settings."))
         tips.setStyleSheet("font-size: 12pt;")
         self.relogin = note(tr("Log out and back in once to see all of KDE in your language."))
         self.relogin.setVisible(wizard.language_changed)
@@ -354,14 +358,14 @@ class SetupWindow(QWidget):
     def __init__(self, start=0, language_changed=False):
         super().__init__()
         self.language_changed = language_changed
-        self.setWindowTitle(tr("Welcome to SkyLine"))
+        self.setWindowTitle(tr("Welcome to VorcaOS"))
         self.setWindowIcon(QIcon.fromTheme("skyline", QIcon(sk.LOGO)))
         self.resize(900, 640)
 
         header = QFrame()
         header.setObjectName("header")
-        header.setStyleSheet("#header { background: #FFD8CC; border-radius: 18px; }"
-                             "#header QLabel { color: #23264A; background: transparent; }")
+        header.setStyleSheet("#header { background: #161616; border-radius: 18px; }"
+                             "#header QLabel { color: #F5F5F5; background: transparent; }")
         self.puff = Puff(pixel=6)
         self.title = heading("")
         self.step = QLabel("")
@@ -416,7 +420,7 @@ class SetupWindow(QWidget):
         self.step.setText(tr("Step {n} of {total}").format(n=i + 1, total=len(self.pages)))
         self.back.setEnabled(i > 0)
         last = i == len(self.pages) - 1
-        self.next.setText(tr("Start using SkyLine") if last else tr("Next"))
+        self.next.setText(tr("Start using VorcaOS") if last else tr("Next"))
         self.skip.setVisible(not last)
 
     def forward(self):

@@ -1,0 +1,180 @@
+#!/usr/bin/env bash
+# skyline-winapps: run Windows programs (.exe, .msi, .bat, .lnk) with Wine.
+#
+#   skyline-winapps run FILE [ARGS]   run a Windows program or installer (double-click does this)
+#   skyline-winapps open              pick a file, then run it
+#   skyline-winapps setup             install Wine (asks for your password)
+#   skyline-winapps status            are Windows apps ready?  (exit 0 = yes, 1 = no)
+#   skyline-winapps uninstall         remove Windows programs
+#   skyline-winapps config            Wine's settings
+#   skyline-winapps graphics [off]    faster Direct3D 8-11 through Vulkan (DXVK, on by default)
+#   skyline-winapps stop              close every Windows program
+#
+# Programs live in ~/.local/share/skyline/winapps. An existing ~/.wine is never touched.
+set -euo pipefail
+# shellcheck source=/dev/null
+. "${SKYLINE_LIB:-/usr/lib/skyline}/i18n.sh"
+
+DATA="${XDG_DATA_HOME:-$HOME/.local/share}/skyline"
+export WINEPREFIX="${SKYLINE_WINEPREFIX:-$DATA/winapps}"
+export WINEDEBUG="${WINEDEBUG:--all}"
+TRUSTED="$DATA/winapps-trusted"
+TITLE=$(t "Windows apps")
+
+usage() {
+	sed -n '2,13s/^# \{0,1\}//p' "$0"
+}
+
+ready() {
+	command -v wine >/dev/null 2>&1 &&
+		[[ $(dpkg-query -W -f='${Status}' wine64 2>/dev/null) == "install ok installed" ]] &&
+		[[ $(dpkg-query -W -f='${Status}' wine32:i386 2>/dev/null) == "install ok installed" ]]
+}
+
+problem() {
+	kdialog --title "$TITLE" --icon skyline --error "$1" 2>/dev/null || echo "$1" >&2
+}
+
+setup() {
+	exec konsole --hold -e pkexec /usr/lib/skyline/install-winapps
+}
+
+need_wine() {
+	ready && return 0
+	if kdialog --title "$TITLE" --icon skyline --yesno \
+		"$(t "To open Windows programs, VorcaOS needs to install Wine (about 1 GB on disk). Install it now?")"; then
+		setup
+	fi
+	exit 1
+}
+
+# dxvk on|off for the Windows folder.
+dxvk() {
+	command -v dxvk-setup >/dev/null 2>&1 || return 1
+	local what=install
+	[[ $1 == off ]] && what=uninstall
+	dxvk-setup "$what" --stable --yes >/dev/null 2>&1
+}
+
+# On laptops with two graphics chips, Windows programs use the NVIDIA one.
+use_nvidia() {
+	if command -v nvidia-smi >/dev/null 2>&1 && nvidia-smi -L >/dev/null 2>&1; then
+		export __NV_PRIME_RENDER_OFFLOAD=1 __VK_LAYER_NV_optimus=NVIDIA_only __GLX_VENDOR_LIBRARY_NAME=nvidia
+	fi
+}
+
+# First use: make the Windows folder, and don't let Windows programs take over opening your files.
+prepare() {
+	[[ -f $WINEPREFIX/.skyline-ready ]] && return 0
+	mkdir -p "$DATA" "$(dirname "$WINEPREFIX")"
+	# Two programs opened at once: the second waits for the first one's setup.
+	exec 9>"$DATA/winapps.lock"
+	flock 9
+	if [[ -f $WINEPREFIX/.skyline-ready ]]; then
+		exec 9>&-
+		return 0
+	fi
+	notify-send -a VorcaOS -i skyline "$TITLE" "$(t "Getting Windows apps ready. This happens once.")" 2>/dev/null || true
+	if ! WINEDLLOVERRIDES="mscoree=;mshtml=" wineboot -i >/dev/null 2>&1 9>&-; then
+		problem "$(t "Windows apps couldn't start. Try again after a restart.")"
+		exit 1
+	fi
+	wine reg add 'HKCU\Software\Wine\FileOpenAssociations' /v Enable /d N /f >/dev/null 2>&1 9>&- || true
+	# Games: Direct3D through Vulkan, on PCs with a real graphics driver.
+	if compgen -G '/dev/dri/renderD*' >/dev/null; then dxvk on 9>&- || true; fi
+	wineserver -w
+	touch "$WINEPREFIX/.skyline-ready"
+	exec 9>&-
+}
+
+# Ask once per file (again if the file changes).
+trusted() {
+	local id
+	id=$(sha256sum "$1" | cut -d' ' -f1)
+	grep -qxF "$id" "$TRUSTED" 2>/dev/null && return 0
+	kdialog --title "$TITLE" --icon dialog-warning --warningcontinuecancel \
+		"$(tf "Run \"%s\"? Windows programs can read and change your files. Only continue if you trust where it came from." "$(basename "$1")")" ||
+		return 1
+	mkdir -p "$DATA"
+	echo "$id" >>"$TRUSTED"
+}
+
+run_file() {
+	local file ext rc=0
+	file=$(readlink -f -- "$1")
+	shift
+	if [[ ! -f $file ]]; then
+		problem "$(t "That file doesn't exist.")"
+		exit 1
+	fi
+	need_wine
+	trusted "$file" || exit 0
+	prepare
+	use_nvidia
+	ext=${file##*.}
+	cd "$(dirname "$file")"
+	case ${ext,,} in
+		msi) wine msiexec /i "$(winepath -w "$file")" "$@" || rc=$? ;;
+		bat | cmd) wine cmd /c "$(winepath -w "$file")" "$@" || rc=$? ;;
+		lnk) wine start /wait /unix "$file" "$@" || rc=$? ;;
+		*) wine "$file" "$@" || rc=$? ;;
+	esac
+	return "$rc"
+}
+
+pick_file() {
+	local file
+	file=$(kdialog --title "$TITLE" --getopenfilename "$(xdg-user-dir DOWNLOAD 2>/dev/null || echo "$HOME")" \
+		"*.exe *.msi *.bat *.cmd *.lnk|$(t "Windows programs")") || exit 0
+	if [[ -n $file ]]; then run_file "$file"; fi
+}
+
+graphics() {
+	need_wine
+	prepare
+	if [[ ${1:-on} == off ]]; then
+		dxvk off || true
+		kdialog --title "$TITLE" --icon skyline --msgbox "$(t "Faster 3D is off for your Windows programs.")"
+	elif dxvk on; then
+		kdialog --title "$TITLE" --icon skyline --msgbox "$(t "Faster 3D is on for your Windows programs.")"
+	else
+		problem "$(t "Faster 3D couldn't be turned on. Your graphics card may not support Vulkan.")"
+	fi
+}
+
+case "${1:-open}" in
+	run)
+		[[ $# -ge 2 ]] || {
+			usage >&2
+			exit 2
+		}
+		shift
+		run_file "$@"
+		;;
+	open)
+		need_wine
+		pick_file
+		;;
+	setup) setup ;;
+	status) if ready; then echo ready; else
+		echo missing
+		exit 1
+	fi ;;
+	uninstall)
+		need_wine
+		prepare
+		wine uninstaller
+		;;
+	config)
+		need_wine
+		prepare
+		winecfg
+		;;
+	graphics) graphics "${2:-on}" ;;
+	stop) wineserver -k 2>/dev/null || true ;;
+	-h | --help) usage ;;
+	*)
+		usage >&2
+		exit 2
+		;;
+esac

@@ -2,13 +2,13 @@
     "KPlugin": {
         "Authors": [
             {
-                "Name": "SkyLine"
+                "Name": "VorcaOS"
             }
         ],
         "Description": "Breeze with a fully transparent taskbar",
         "Id": "skyline-clear",
         "License": "GPL-2.0-or-later",
-        "Name": "SkyLine Clear",
+        "Name": "VorcaOS Clear",
         "Version": "1.1"
     },
     "X-Plasma-API-Minimum-Version": "6.0"

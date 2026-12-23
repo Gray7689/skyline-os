@@ -7,7 +7,7 @@
 #   skyline-gamemode status   show whether it's on
 #
 # Games run on the NVIDIA card when started with "skyline-play GAME"
-# (SkyLine Settings > Gaming shows the Steam launch option to copy).
+# (VorcaOS Settings > Gaming shows the Steam launch option to copy).
 set -euo pipefail
 # shellcheck source=/dev/null
 . "${SKYLINE_LIB:-/usr/lib/skyline}/i18n.sh"
@@ -22,7 +22,7 @@ usage() {
 }
 
 say() {
-	notify-send -a SkyLine -i skyline "$1" "$2" >/dev/null 2>&1 || true
+	notify-send -a VorcaOS -i skyline "$1" "$2" >/dev/null 2>&1 || true
 }
 
 turn_on() {

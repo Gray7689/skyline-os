@@ -1,20 +1,78 @@
 #!/usr/bin/env bash
 # skyline-layout: switch the whole desktop layout in one click.
 #
+#   skyline-layout vorca     VorcaOS: black bar, Start menu with tiles, search, Task View, square windows
 #   skyline-layout classic   one bar at the bottom (like Windows)
 #   skyline-layout dock      top bar + app dock at the bottom (like a Mac)
 #   skyline-layout minimal   one small floating bar
-#   skyline-layout shell     SkyLine Shell: top bar + dock with the Cloud Menu and Puff
+#   skyline-layout shell     Cloud Shell: top bar + dock with the Cloud Menu and Puff
+#   skyline-layout undo      go back to the desktop you had before VorcaOS
 #   skyline-layout menu      pick in a small window
 #
 # After switching you can still drag, resize and edit every panel: right-click it > "Show Panel Configuration".
 set -euo pipefail
 
 DIR=/usr/lib/skyline/layouts
-CONF_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/skyline"
+CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}"
+CONF_DIR="$CONFIG/skyline"
+BACKUP="$CONF_DIR/before-vorca"
+APPLETS=plasma-org.kde.plasma.desktop-appletsrc
 
 usage() {
-	sed -n '2,11s/^# \{0,1\}//p' "$0"
+	sed -n '2,13s/^# \{0,1\}//p' "$0"
+}
+
+current() { sed -n 's/^layout=//p' "$CONF_DIR/layout.conf" 2>/dev/null | tail -n 1; }
+
+# Keep the desktop as it was, so "undo" can bring it back.
+backup() {
+	local f
+	rm -rf "$BACKUP.new"
+	mkdir -p "$BACKUP.new"
+	for f in "$CONFIG/$APPLETS" "$CONFIG/plasmashellrc" "$CONF_DIR"/{sky,windows,taskbar,layout}.conf; do
+		if [[ -f $f ]]; then cp -p "$f" "$BACKUP.new/"; fi
+	done
+	rm -rf "$BACKUP"
+	mv "$BACKUP.new" "$BACKUP"
+}
+
+smooth_animations() {
+	local effect
+	kwriteconfig6 --file kdeglobals --group KDE --key AnimationDurationFactor 1
+	for effect in scale slide slidingpopups squash maximize fadingpopups; do
+		kwriteconfig6 --file kwinrc --group Plugins --key "${effect}Enabled" true
+	done
+	dbus-send --session --type=method_call --dest=org.kde.KWin /KWin org.kde.KWin.reconfigure >/dev/null 2>&1 || true
+}
+
+undo() {
+	if [[ ! -d $BACKUP ]]; then
+		echo "There is no earlier desktop to go back to." >&2
+		exit 1
+	fi
+	local f sky
+	systemctl --user stop plasma-plasmashell.service 2>/dev/null || kquitapp6 plasmashell >/dev/null 2>&1 || true
+	for f in sky windows taskbar layout; do
+		rm -f "$CONF_DIR/$f.conf"
+		if [[ -f $BACKUP/$f.conf ]]; then cp -p "$BACKUP/$f.conf" "$CONF_DIR/"; fi
+	done
+	for f in "$APPLETS" plasmashellrc; do
+		if [[ -f $BACKUP/$f ]]; then cp -p "$BACKUP/$f" "$CONFIG/"; fi
+	done
+	systemctl --user start plasma-plasmashell.service 2>/dev/null || setsid -f plasmashell >/dev/null 2>&1
+	sleep 3
+	# Colors and title bars again, without touching the wallpaper that just came back.
+	rm -f "${XDG_STATE_HOME:-$HOME/.local/state}/skyline/sky-applied"
+	sky=$(sed -n 's/^wallpaper=//p' "$CONF_DIR/sky.conf" 2>/dev/null | tail -n 1)
+	skyline-sky wallpaper mine
+	skyline-sky tick || true
+	skyline-sky wallpaper "${sky:-auto}"
+	if grep -q '^style=' "$CONF_DIR/windows.conf" 2>/dev/null; then
+		skyline-windows "$(sed -n 's/^style=//p' "$CONF_DIR/windows.conf" | tail -n 1)"
+	else
+		skyline-windows breeze
+	fi
+	skyline-taskbar reapply >/dev/null 2>&1 || true
 }
 
 apply() {
@@ -23,21 +81,33 @@ apply() {
 		echo "Unknown layout: $1" >&2
 		exit 2
 	fi
+	if [[ $1 == vorca && $(current) != vorca ]]; then backup; fi
+	if [[ $1 == vorca ]]; then
+		skyline-sky vorca || true
+		skyline-windows vorca || true
+		skyline-windows right || true
+		smooth_animations
+	fi
 	dbus-send --session --print-reply --dest=org.kde.plasmashell /PlasmaShell \
 		org.kde.PlasmaShell.evaluateScript "string:$(cat "$file")" >/dev/null
 	mkdir -p "$CONF_DIR"
 	echo "layout=$1" >"$CONF_DIR/layout.conf"
 	# New panels start with the default look; bring back a black/white/glass/clear taskbar.
-	skyline-taskbar reapply >/dev/null 2>&1 || true
+	if [[ $1 == vorca ]]; then
+		skyline-taskbar auto >/dev/null 2>&1 || true
+	else
+		skyline-taskbar reapply >/dev/null 2>&1 || true
+	fi
 }
 
 menu() {
 	local choice
 	# shellcheck source=/dev/null
 	. "${SKYLINE_LIB:-/usr/lib/skyline}/i18n.sh"
-	choice=$(kdialog --title "$(t "SkyLine Layout")" --icon skyline --radiolist \
+	choice=$(kdialog --title "$(t "VorcaOS Layout")" --icon skyline --radiolist \
 		"$(t "Pick a desktop layout. Your current panels will be replaced.")" \
-		shell "$(t "SkyLine Shell: top bar and a dock with Puff")" on \
+		vorca "$(t "VorcaOS: black bar, Start menu and search")" on \
+		shell "$(t "Cloud Shell: top bar and a dock with Puff")" off \
 		classic "$(t "Classic: one bar at the bottom")" off \
 		dock "$(t "Dock: top bar and an app dock")" off \
 		minimal "$(t "Minimal: one small floating bar")" off) || exit 0
@@ -45,7 +115,8 @@ menu() {
 }
 
 case "${1:-menu}" in
-	classic | dock | minimal | shell) apply "$1" ;;
+	vorca | classic | dock | minimal | shell) apply "$1" ;;
+	undo) undo ;;
 	menu) menu ;;
 	-h | --help) usage ;;
 	*)

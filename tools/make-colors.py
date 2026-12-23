@@ -33,6 +33,13 @@ PALETTES = {
                   header_inactive="#1D2040", tooltip="#23264A", selection="#FFB547", selection_fg="#14172B",
                   focus="#FFB547", hover="#FFC978", link="#8FC9FF", visited="#C3B0FF",
                   negative="#FF6B7A", neutral="#FFB547", positive="#6FD39A"),
+    # VorcaOS: black, white and grays only.
+    "Vorca": dict(name="VorcaOS Black", text="#F5F5F5", inactive="#9A9A9A",
+                  window="#0B0B0B", window_alt="#141414", view="#000000", view_alt="#0D0D0D",
+                  button="#1C1C1C", button_alt="#262626", header="#000000", header_alt="#101010",
+                  header_inactive="#0B0B0B", tooltip="#161616", selection="#3A3A3A", selection_fg="#FFFFFF",
+                  focus="#E6E6E6", hover="#BDBDBD", link="#8FC9FF", visited="#C3B0FF",
+                  negative="#FF6B7A", neutral="#FFB547", positive="#6FD39A"),
 }
 
 EFFECTS = """[ColorEffects:Disabled]
@@ -77,9 +84,12 @@ def group(title, p, bg, bg_alt, fg=None, fg_inactive=None):
 
 def color_groups(p):
     dark = "#23264A" if p is not PALETTES["Night"] else "#0F1124"
+    dark_alt = "#2E3360"
+    if p is PALETTES["Vorca"]:
+        dark, dark_alt = "#000000", "#141414"
     return "\n".join([
         group("Colors:Button", p, p["button"], p["button_alt"]),
-        group("Colors:Complementary", p, dark, "#2E3360", fg="#EEF0FF", fg_inactive="#A2A7CC"),
+        group("Colors:Complementary", p, dark, dark_alt, fg="#EEF0FF", fg_inactive="#A2A7CC"),
         group("Colors:Header", p, p["header"], p["header_alt"]),
         group("Colors:Header][Inactive", p, p["header_inactive"], p["header_alt"]),
         group("Colors:Selection", p, p["selection"], p["selection"], fg=p["selection_fg"], fg_inactive=p["selection_fg"]),
@@ -106,14 +116,14 @@ def main():
                 "[KDE]\ncontrast=4\n\n" + wm(p))
         (out_dir / f"{scheme_id}.colors").write_text(text)
 
-    # New users start on the sunrise palette; skyline-sky then follows the clock.
+    # New users start on VorcaOS black.
     skel = INC / "etc/skel/.config/kdeglobals"
     skel.parent.mkdir(parents=True, exist_ok=True)
-    p = PALETTES["Peach"]
+    p = PALETTES["Vorca"]
     skel.write_text(
         "[KDE]\nLookAndFeelPackage=org.skyline.desktop\nwidgetStyle=Breeze\n\n"
-        "[General]\nColorScheme=SkyLinePeach\n\n"
-        "[Icons]\nTheme=SkyLine\n\n[Sounds]\nTheme=skyline\n\n" + color_groups(p) + "\n" + wm(p))
+        "[General]\nColorScheme=SkyLineVorca\n\n"
+        "[Icons]\nTheme=breeze-dark\n\n[Sounds]\nTheme=skyline\n\n" + color_groups(p) + "\n" + wm(p))
     print("SkyLine color schemes written.")
 
 

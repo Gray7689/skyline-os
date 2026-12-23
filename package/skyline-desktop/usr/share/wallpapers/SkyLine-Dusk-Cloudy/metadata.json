@@ -1,8 +1,8 @@
 {
   "KPlugin": {
-    "Authors": [{"Name": "SkyLine"}],
+    "Authors": [{"Name": "VorcaOS"}],
     "Id": "SkyLine-Dusk-Cloudy",
     "License": "CC-BY-SA-4.0",
-    "Name": "SkyLine Dusk, cloudy"
+    "Name": "VorcaOS Dusk, cloudy"
   }
 }

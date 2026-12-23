@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installs the apps picked in SkyLine Apps. Runs in a Konsole window so you can watch it.
+# Installs the apps picked in VorcaOS Apps. Runs in a Konsole window so you can watch it.
 set -uo pipefail
 # shellcheck source=/dev/null
 . "${SKYLINE_LIB:-/usr/lib/skyline}/i18n.sh"
@@ -29,14 +29,14 @@ for app in "$@"; do
 done
 
 failed=0
-t "SkyLine Apps"; echo
+t "VorcaOS Apps"; echo
 echo "------------"
 
 if ((want_claude)); then
 	if dpkg -s claude-desktop >/dev/null 2>&1; then
 		t "Claude is already installed."; echo
 	else
-		t "Claude: SkyLine will ask for your password to add Anthropic's app repository."; echo
+		t "Claude: VorcaOS will ask for your password to add Anthropic's app repository."; echo
 		if pkexec /usr/lib/skyline/install-claude; then
 			t "Claude installed."; echo
 		else
@@ -47,7 +47,7 @@ if ((want_claude)); then
 fi
 
 if ((want_nvidia)); then
-	t "NVIDIA driver: SkyLine will ask for your password."; echo
+	t "NVIDIA driver: VorcaOS will ask for your password."; echo
 	if pkexec /usr/lib/skyline/install-nvidia; then
 		t "NVIDIA driver installed. Restart when the apps below are done."; echo
 	else
@@ -62,13 +62,13 @@ if ((${#ids[@]})); then
 		pkexec /usr/bin/flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo || failed=1
 	fi
 	tf "Installing from Flathub: %s" "${ids[*]}"; echo
-	t "SkyLine may ask for your password once."; echo
+	t "VorcaOS may ask for your password once."; echo
 	flatpak install --system -y --noninteractive flathub "${ids[@]}" || failed=1
 fi
 
 echo
 if ((failed)); then
-	t "Some apps didn't install. Check your internet connection and run SkyLine Apps again."; echo
+	t "Some apps didn't install. Check your internet connection and run VorcaOS Apps again."; echo
 	exit 1
 fi
 t "All set! Your apps are in the launcher. You can close this window."; echo

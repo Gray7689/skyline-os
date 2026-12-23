@@ -1,4 +1,4 @@
-// SkyLine Cloud Menu (Plasma widget). The panel shows the SkyLine logo; clicking it, or pressing
+// VorcaOS Cloud Menu (Plasma widget). The panel shows the VorcaOS logo; clicking it, or pressing
 // the Meta/Windows key, opens the Cloud Menu. Apps and search come from Plasma's own launcher models.
 import QtQuick
 import QtQuick.Layouts

@@ -1,6 +1,6 @@
-// SkyLine layout "SkyLine Shell": SkyLine's own desktop.
+// VorcaOS layout "Cloud Shell": VorcaOS's own desktop.
 // Top bar: the sky pill (sky, temperature, quick switches), the clock and the system icons.
-// Floating dock: the Cloud Menu, the SkyLine Dock (pinned apps and open windows) and Puff.
+// Floating dock: the Cloud Menu, the VorcaOS Dock (pinned apps and open windows) and Puff.
 // The Meta/Windows key opens the Cloud Menu.
 var old = panels();
 for (var i = 0; i < old.length; i++) {

@@ -1,28 +1,28 @@
 #!/bin/sh
-# SkyLine desktop setup at ISO build time. (The skyline-desktop package's own setup
+# VorcaOS desktop setup at ISO build time. (The skyline-desktop package's own setup
 # script already turned on the timers, icons and boot splash.)
 set -e
-echo "SkyLine: setting up the desktop"
+echo "VorcaOS: setting up the desktop"
 
-# App store: add Flathub so Discover and "SkyLine Apps" can install Discord, Steam, Roblox...
+# App store: add Flathub so Discover and "VorcaOS Apps" can install Discord, Steam, Roblox...
 flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo \
-	|| echo "SkyLine: could not add Flathub now; SkyLine Apps will add it on first use"
+	|| echo "VorcaOS: could not add Flathub now; VorcaOS Apps will add it on first use"
 
 # NVIDIA's driver and some game helpers live in Debian's contrib/non-free sections.
 # The installer writes fresh sources for the new system, so keep these switched on there too.
 cat >/etc/apt/sources.list.d/skyline-nonfree.list <<'LIST'
-# Added by SkyLine: drivers and software that aren't 100% open source (for example NVIDIA's driver).
+# Added by VorcaOS: drivers and software that aren't 100% open source (for example NVIDIA's driver).
 deb http://deb.debian.org/debian trixie contrib non-free
 deb http://deb.debian.org/debian trixie-updates contrib non-free
 deb http://security.debian.org/debian-security trixie-security contrib non-free
 LIST
 
-# Italian (and English) ready on every PC, so SkyLine Setup can switch the whole desktop,
+# Italian (and English) ready on every PC, so VorcaOS Setup can switch the whole desktop,
 # dates and numbers included, without downloading anything.
 for loc in en_US.UTF-8 it_IT.UTF-8; do
 	sed -i "s/^# *$loc UTF-8/$loc UTF-8/" /etc/locale.gen 2>/dev/null || true
 	grep -q "^$loc UTF-8" /etc/locale.gen 2>/dev/null || echo "$loc UTF-8" >>/etc/locale.gen
 done
-locale-gen || echo "SkyLine: locale-gen failed; Italian dates will need the installer's language page"
+locale-gen || echo "VorcaOS: locale-gen failed; Italian dates will need the installer's language page"
 
-echo "SkyLine: desktop done"
+echo "VorcaOS: desktop done"

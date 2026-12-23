@@ -1,4 +1,4 @@
-// SkyLine's corner on the lock screen and login screen: Puff and a greeting.
+// VorcaOS's corner on the lock screen and login screen: the logo and a greeting.
 // It only draws; clicks and typing go straight to the password box underneath.
 import QtQuick
 
@@ -12,7 +12,7 @@ Rectangle {
         return langs.toLowerCase().indexOf("it") === 0 || langs.toLowerCase().indexOf(",it") >= 0
     }
     readonly property string line: {
-        if (mode === "login") return italian ? "Benvenuto in SkyLine" : "Welcome to SkyLine"
+        if (mode === "login") return italian ? "Benvenuto in VorcaOS" : "Welcome to VorcaOS"
         const h = new Date().getHours()
         if (italian) return h < 5 ? "Buonanotte" : h < 12 ? "Buongiorno" : h < 18 ? "Buon pomeriggio" : "Buonasera"
         return h < 5 ? "Good night" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening"
@@ -21,20 +21,24 @@ Rectangle {
     width: content.implicitWidth + 36
     height: content.implicitHeight + 20
     radius: height / 2
-    color: Qt.rgba(0.08, 0.09, 0.22, 0.38)
+    color: "transparent"
     border.color: Qt.rgba(1, 1, 1, 0.18)
-    border.width: 1
+    border.width: 0
 
     Row {
         id: content
         anchors.centerIn: parent
         spacing: 12
-        PuffPixels { size: 40; animate: true; anchors.verticalCenter: parent.verticalCenter }
+        Image {
+            source: "file:///usr/share/pixmaps/vorca-logo.svg"
+            sourceSize: Qt.size(40, 40)
+            anchors.verticalCenter: parent.verticalCenter
+        }
         Column {
             anchors.verticalCenter: parent.verticalCenter
             spacing: 1
             Text {
-                text: "SkyLine"
+                text: "VorcaOS"
                 color: "white"
                 font.pixelSize: 20
                 font.weight: Font.Bold

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""SkyLine Settings: sky, weather, layout, taskbar, colors, apps, gaming, the Assistant and updates.
+"""VorcaOS Settings: sky, weather, layout, taskbar, colors, apps, gaming, the Assistant and updates.
 
-Usage: skyline-settings [--page sky|layout|look|apps|gaming|assistant|updates|about]
+Usage: skyline-settings [--page sky|layout|look|apps|windows|gaming|assistant|updates|about]
 (About also has the language and "run the first-start setup again".)
 Everything else lives in KDE System Settings (the "More KDE settings" buttons open it).
 """
@@ -26,6 +26,7 @@ from PyQt6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QComboBox, Q
 
 PAGES = [("sky", tr("Sky"), "weather-clear"), ("layout", tr("Layout"), "view-grid"),
          ("look", tr("Look"), "preferences-desktop-theme"), ("apps", tr("Apps"), "plasmadiscover"),
+         ("windows", tr("Windows apps"), "application-x-ms-dos-executable"),
          ("gaming", tr("Gaming"), "input-gaming"), ("assistant", tr("Assistant"), "dialog-messages"),
          ("updates", tr("Updates"), "system-software-update"), ("about", tr("About"), "help-about")]
 
@@ -58,16 +59,16 @@ class SkyPage:
         row.addWidget(self.city, 1)
         row.addWidget(find)
         self.place = note(tr("City: {place}").format(place=s.get("place", tr("not set yet"))))
-        self.own = QCheckBox(tr("Keep my own wallpaper (SkyLine only changes the colors)"))
+        self.own = QCheckBox(tr("Keep my own wallpaper (VorcaOS only changes the colors)"))
         self.own.setChecked(s.get("wallpaper", "auto") == "mine")
         self.own.toggled.connect(lambda on: self.window.toast(sk.keep_own_wallpaper(on)))
 
         self.widget = page(heading(tr("Sky")),
-                           note(tr("Your wallpaper, window colors and lock screen. Pick one, or let SkyLine follow "
+                           note(tr("Your wallpaper, window colors and lock screen. Pick one, or let VorcaOS follow "
                                 "the time of day: sunrise 6–10, day 10–17, dusk 17–20, night after 20.")),
                            grid, self.own,
-                           note(tr("Picked your own wallpaper in KDE? SkyLine notices and leaves it alone. "
-                                "Choosing a sky above brings the SkyLine wallpaper back.")),
+                           note(tr("Picked your own wallpaper in KDE? VorcaOS notices and leaves it alone. "
+                                "Choosing a sky above brings the VorcaOS wallpaper back.")),
                            section(tr("Weather")), self.weather, row, self.place)
 
     def pick(self, mode):
@@ -116,10 +117,20 @@ class LayoutPage:
             self.group.addButton(b)
             row.addWidget(b, i // 3, i % 3)
         row.setColumnStretch(3, 1)
+        undo = QPushButton(tr("Go back to my desktop from before VorcaOS"))
+        undo.clicked.connect(self.undo)
+        undo.setVisible((sk.CONFIG_DIR / "before-vorca").is_dir())
+        undo_row = QHBoxLayout()
+        undo_row.addWidget(undo)
+        undo_row.addStretch(1)
         self.widget = page(heading(tr("Layout")),
                            note(tr("Where your taskbar and app launcher sit. After switching you can still drag, "
                                 "resize and edit every panel: right-click it and choose \"Show Panel Configuration\".")),
-                           row)
+                           row, undo_row)
+
+    def undo(self):
+        sk.start("skyline-layout", "undo")
+        self.window.toast(tr("Bringing your earlier desktop back."))
 
     def choose(self, name):
         answer = QMessageBox.question(self.window, tr("Change layout"),
@@ -156,7 +167,7 @@ class LookPage:
             accents.addWidget(b)
         accents.addStretch(1)
 
-        self.icons_skyline = QRadioButton(tr("SkyLine folders (pastel)"))
+        self.icons_skyline = QRadioButton(tr("VorcaOS folders (pastel)"))
         self.icons_breeze = QRadioButton(tr("Breeze (KDE default)"))
         code, out = sk.run("kreadconfig6", "--file", "kdeglobals", "--group", "Icons", "--key", "Theme", timeout=5)
         (self.icons_skyline if out.strip() == "SkyLine" else self.icons_breeze).setChecked(True)
@@ -168,16 +179,18 @@ class LookPage:
         icons.addStretch(1)
 
         win = sk.read_kv(sk.CONFIG_DIR / "windows.conf")
-        self.win_skyline = QRadioButton(tr("SkyLine: three round buttons, colors follow the sky"))
+        self.win_skyline = QRadioButton(tr("VorcaOS: three round buttons, colors follow the sky"))
+        self.win_vorca = QRadioButton(tr("VorcaOS: flat, square and black"))
         self.win_breeze = QRadioButton(tr("Breeze: KDE's classic look"))
-        (self.win_skyline if win.get("style") == "skyline" else self.win_breeze).setChecked(True)
+        {"skyline": self.win_skyline, "vorca": self.win_vorca}.get(win.get("style"), self.win_breeze).setChecked(True)
+        self.win_vorca.toggled.connect(lambda on: on and self.set_windows("vorca"))
         self.win_skyline.toggled.connect(lambda on: on and self.set_windows("skyline"))
         self.win_breeze.toggled.connect(lambda on: on and self.set_windows("breeze"))
         self.win_left = QCheckBox(tr("Window buttons on the left"))
         self.win_left.setChecked(win.get("buttons", "left") == "left")
         self.win_left.toggled.connect(lambda on: self.set_windows("left" if on else "right"))
 
-        self.sounds = QCheckBox(tr("SkyLine sounds (soft chimes)"))
+        self.sounds = QCheckBox(tr("VorcaOS sounds (soft chimes)"))
         code, out = sk.run("kreadconfig6", "--file", "kdeglobals", "--group", "Sounds", "--key", "Theme", timeout=5)
         self.sounds.setChecked(out.strip() == "skyline")
         self.sounds.toggled.connect(self.set_sounds)
@@ -194,7 +207,7 @@ class LookPage:
                                 "only the icons float on your wallpaper.")),
                            section(tr("Accent color")), accents,
                            note(tr("Used for highlights, buttons and selections. \"Sky\" changes with the time of day.")),
-                           section(tr("Window style")), self.win_skyline, self.win_breeze, self.win_left,
+                           section(tr("Window style")), self.win_vorca, self.win_skyline, self.win_breeze, self.win_left,
                            section(tr("Icons")), icons, section(tr("Sounds")), self.sounds, more)
 
     def set_windows(self, choice):
@@ -215,7 +228,7 @@ class LookPage:
             sk.run("kwriteconfig6", "--file", "kdeglobals", "--group", "Sounds", "--key", "Theme", "skyline", timeout=5)
         else:
             sk.run("kwriteconfig6", "--file", "kdeglobals", "--group", "Sounds", "--key", "Theme", "--delete", timeout=5)
-        self.window.toast(tr("SkyLine sounds on.") if on else tr("Sounds back to KDE's default."))
+        self.window.toast(tr("VorcaOS sounds on.") if on else tr("Sounds back to KDE's default."))
 
 
 class AppsPage:
@@ -237,11 +250,14 @@ class AppsPage:
         grid.setColumnStretch(1, 1)
         several = QPushButton(tr("Pick several at once…"))
         several.clicked.connect(lambda: sk.start("skyline-apps"))
+        trim = QPushButton(tr("Remove apps I don't need…"))
+        trim.clicked.connect(lambda: sk.start("skyline-trim"))
         store = QPushButton(tr("Browse all apps (Discover)"))
         store.clicked.connect(lambda: sk.start("plasma-discover"))
         row = QHBoxLayout()
         row.addWidget(several)
         row.addWidget(store)
+        row.addWidget(trim)
         row.addStretch(1)
         self.widget = page(heading(tr("Apps")),
                            note(tr("Everyday apps in one click. They come from Flathub (Claude from Anthropic's own "
@@ -256,6 +272,58 @@ class AppsPage:
             if b:
                 b.setText(tr("Installed"))
                 b.setEnabled(False)
+
+
+class WindowsPage:
+    def __init__(self, window):
+        self.window = window
+        self.status = note(tr("Checking…"))
+        self.install = QPushButton(tr("Turn on Windows apps"))
+        self.install.hide()
+        self.install.clicked.connect(self.setup)
+        self.tools = []
+        row = QHBoxLayout()
+        grid = QGridLayout()
+        for i, (label, action) in enumerate([(tr("Open a Windows program or installer…"), "open"),
+                                             (tr("Uninstall a Windows program"), "uninstall"),
+                                             (tr("Windows compatibility settings"), "config"),
+                                             (tr("Faster 3D for games (DXVK)"), "graphics"),
+                                             (tr("Close all Windows programs"), "stop")]):
+            b = QPushButton(label)
+            b.setEnabled(False)
+            b.clicked.connect(lambda _=False, a=action: self.act(a))
+            self.tools.append(b)
+            grid.addWidget(b, i // 2, i % 2)
+        row.addWidget(self.install)
+        row.addStretch(1)
+        self.widget = page(heading(tr("Windows apps")),
+                           note(tr("Double-click a .exe or .msi file to run it. Programs you install show up in the "
+                                "Start menu. This uses Wine, which runs Windows programs without Windows.")),
+                           self.status, row, grid,
+                           note(tr("Most everyday programs and many games work, but not all. Games with kernel "
+                                "anti-cheat, Microsoft Store apps, and programs that need their own Windows driver "
+                                "don't. For Steam games, use Steam itself: it has its own version called Proton.")),
+                           note(tr("Windows programs can read and change your files, so only open ones you trust.")))
+        QTimer.singleShot(200, self.refresh)
+
+    def refresh(self):
+        in_background(self.window, sk.winapps_status, then=self.show_status)
+
+    def show_status(self, status):
+        ready = status == "ready"
+        self.status.setText(tr("Windows apps are on.") if ready else tr("Windows apps are off. Turning them on "
+                                                                         "downloads Wine (about 1 GB on disk)."))
+        self.install.setVisible(not ready)
+        for b in self.tools:
+            b.setEnabled(ready)
+
+    def setup(self):
+        sk.start("skyline-winapps", "setup")
+        self.window.toast(tr("Installing in a terminal window. It may ask for your password."))
+        QTimer.singleShot(60000, self.refresh)
+
+    def act(self, action):
+        sk.start("skyline-winapps", action)
 
 
 class GamingPage:
@@ -277,7 +345,7 @@ class GamingPage:
         native = QLineEdit(sk.STEAM_NATIVE_OPTION)
         flat = QLineEdit(sk.STEAM_FLATPAK_OPTION)
         grid = QGridLayout()
-        for row, (label, field) in enumerate([(tr("Steam from SkyLine Apps (Flathub)"), flat),
+        for row, (label, field) in enumerate([(tr("Steam from VorcaOS Apps (Flathub)"), flat),
                                               (tr("Steam installed from Debian"), native)]):
             field.setReadOnly(True)
             copy = QPushButton(tr("Copy"))
@@ -363,7 +431,7 @@ class AssistantPage:
         if on:
             os.makedirs(os.path.dirname(self.autostart_file), exist_ok=True)
             with open(self.autostart_file, "w") as f:
-                f.write("[Desktop Entry]\nType=Application\nName=SkyLine Assistant\nExec=skyline-assistant\n"
+                f.write("[Desktop Entry]\nType=Application\nName=VorcaOS Assistant\nExec=skyline-assistant\n"
                         "Icon=skyline\nX-KDE-autostart-phase=2\n")
         elif os.path.exists(self.autostart_file):
             os.remove(self.autostart_file)
@@ -372,8 +440,8 @@ class AssistantPage:
 class UpdatesPage:
     def __init__(self, window):
         self.window = window
-        self.status = note(tr("You have SkyLine {version}.").format(version=sk.skyline_version()))
-        check = QPushButton(tr("Check for SkyLine updates"))
+        self.status = note(tr("You have VorcaOS {version}.").format(version=sk.skyline_version()))
+        check = QPushButton(tr("Check for VorcaOS updates"))
         check.clicked.connect(self.check)
         self.update = QPushButton(tr("Update now"))
         self.update.setEnabled(False)
@@ -385,7 +453,7 @@ class UpdatesPage:
         row.addWidget(self.update)
         row.addStretch(1)
         self.widget = page(heading(tr("Updates")),
-                           note(tr("SkyLine checks once a day and shows a notification when a new version is out. "
+                           note(tr("VorcaOS checks once a day and shows a notification when a new version is out. "
                                 "Debian's own updates and your apps update through Discover.")),
                            self.status, row, system)
 
@@ -422,9 +490,9 @@ class AboutPage:
         setup_row = QHBoxLayout()
         setup_row.addWidget(setup)
         setup_row.addStretch(1)
-        self.widget = page(logo, heading(f"SkyLine {sk.skyline_version()}"),
-                           note(tr("A cute, very customizable desktop. Debian 13 underneath, KDE Plasma 6 on top, "
-                                "and a sky that follows your day.")),
+        self.widget = page(logo, heading(f"VorcaOS {sk.skyline_version()}"),
+                           note(tr("A clean black desktop that runs your Windows apps. Debian 13 underneath, "
+                                "KDE Plasma 6 on top.")),
                            note(tr("Made by ezey.")),
                            section(tr("Language")), lang_row,
                            note(tr("Log out and back in once to see all of KDE in your language.")),
@@ -439,7 +507,7 @@ class AboutPage:
 class SettingsWindow(QWidget):
     def __init__(self, start_page="sky"):
         super().__init__()
-        self.setWindowTitle(tr("SkyLine Settings"))
+        self.setWindowTitle(tr("VorcaOS Settings"))
         self.setWindowIcon(QIcon.fromTheme("skyline", QIcon(sk.LOGO)))
         self.resize(1000, 680)
 
@@ -449,7 +517,7 @@ class SettingsWindow(QWidget):
         self.nav.setStyleSheet("QListWidget { border: none; background: transparent; }")
         self.nav.setSpacing(2)
         self.stack = QStackedWidget()
-        builders = {"sky": SkyPage, "layout": LayoutPage, "look": LookPage, "apps": AppsPage,
+        builders = {"sky": SkyPage, "layout": LayoutPage, "look": LookPage, "apps": AppsPage, "windows": WindowsPage,
                     "gaming": GamingPage, "assistant": AssistantPage, "updates": UpdatesPage, "about": AboutPage}
         self.pages = {}
         for key, label, icon in PAGES:
@@ -465,7 +533,7 @@ class SettingsWindow(QWidget):
         logo = QLabel()
         logo.setPixmap(QPixmap(sk.LOGO).scaled(40, 40, Qt.AspectRatioMode.KeepAspectRatio,
                                                Qt.TransformationMode.SmoothTransformation))
-        title = section("SkyLine")
+        title = section("VorcaOS")
         top = QHBoxLayout()
         top.addWidget(logo)
         top.addWidget(title)

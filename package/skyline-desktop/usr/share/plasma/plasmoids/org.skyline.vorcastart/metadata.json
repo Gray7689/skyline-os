@@ -1,0 +1,16 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [{ "Name": "VorcaOS" }],
+        "Category": "Application Launchers",
+        "Description": "VorcaOS Start: apps, pinned tiles, search and Task View",
+        "Description[it]": "Start di VorcaOS: app, riquadri, ricerca e Visualizzazione attività",
+        "Icon": "skyline",
+        "Id": "org.skyline.vorcastart",
+        "License": "GPL-2.0-or-later",
+        "Name": "VorcaOS Start",
+        "Version": "2.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-Provides": ["org.kde.plasma.launchermenu"]
+}

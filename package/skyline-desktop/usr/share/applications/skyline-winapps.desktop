@@ -1,0 +1,24 @@
+[Desktop Entry]
+Type=Application
+Name=Windows Apps
+Name[it]=App Windows
+GenericName=Run Windows programs
+GenericName[it]=Esegui programmi Windows
+Comment=Open a Windows program or installer
+Comment[it]=Apri un programma o un installer Windows
+Icon=application-x-ms-dos-executable
+Exec=skyline-winapps
+Terminal=false
+Categories=System;
+Keywords=windows;exe;msi;wine;program;
+Actions=Uninstall;Config;
+
+[Desktop Action Uninstall]
+Name=Uninstall a Windows program
+Name[it]=Disinstalla un programma Windows
+Exec=skyline-winapps uninstall
+
+[Desktop Action Config]
+Name=Windows compatibility settings
+Name[it]=Impostazioni di compatibilità Windows
+Exec=skyline-winapps config

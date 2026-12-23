@@ -2,4 +2,14 @@
 # Runs at every login: put the right sky up, then show the welcome window (only the first time).
 /usr/bin/skyline-sky tick || true
 sleep 3
+# Coming from SkyLine 1.x: switch to the VorcaOS desktop once. "skyline-layout undo" brings the old one back.
+conf="${XDG_CONFIG_HOME:-$HOME/.config}/skyline"
+if [[ ! -e $conf/vorca-2 ]]; then
+	mkdir -p "$conf"
+	if ! grep -qx 'layout=vorca' "$conf/layout.conf" 2>/dev/null; then
+		/usr/bin/skyline-layout vorca && touch "$conf/vorca-2"
+	else
+		touch "$conf/vorca-2"
+	fi
+fi
 exec /usr/bin/skyline-welcome

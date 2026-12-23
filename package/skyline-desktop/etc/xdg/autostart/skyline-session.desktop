@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=SkyLine session
+Name=VorcaOS session
 Comment=Applies the current sky and shows the welcome screen once
 Exec=/usr/bin/skyline-session
 Icon=skyline

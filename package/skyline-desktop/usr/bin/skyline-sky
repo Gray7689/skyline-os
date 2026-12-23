@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# skyline-sky: SkyLine's wallpaper, colors and lock screen follow the time of day (and the weather).
+# skyline-sky: VorcaOS's wallpaper, colors and lock screen follow the time of day (and the weather).
 #
 #   skyline-sky                          show the current setting
 #   skyline-sky auto                     follow the clock (default)
 #   skyline-sky sunrise|day|dusk|night   keep one sky
+#   skyline-sky vorca                    VorcaOS black: black colors, black wallpaper, no weather
 #   skyline-sky weather on|off           show real rain, snow and clouds
 #   skyline-sky place LAT LON NAME       where to check the weather
 #   skyline-sky accent '#RRGGBB'|none    accent color on top of the sky colors
@@ -22,7 +23,7 @@ WALLPAPERS=/usr/share/wallpapers
 APPLETS="${XDG_CONFIG_HOME:-$HOME/.config}/plasma-org.kde.plasma.desktop-appletsrc"
 
 usage() {
-	sed -n '2,15s/^# \{0,1\}//p' "$0"
+	sed -n '2,16s/^# \{0,1\}//p' "$0"
 }
 
 get() { # get KEY DEFAULT
@@ -35,7 +36,7 @@ get() { # get KEY DEFAULT
 
 set_key() { # set_key KEY VALUE
 	mkdir -p "$CONF_DIR"
-	[[ -f $CONF ]] || printf '# SkyLine sky settings (SkyLine Settings writes this file)\n' >"$CONF"
+	[[ -f $CONF ]] || printf '# VorcaOS sky settings (VorcaOS Settings writes this file)\n' >"$CONF"
 	local tmp
 	tmp=$(mktemp)
 	grep -v "^$1=" "$CONF" >"$tmp" || true
@@ -47,7 +48,7 @@ mode() {
 	local m
 	m=$(get mode auto)
 	case $m in
-		auto | sunrise | day | dusk | night) echo "$m" ;;
+		auto | sunrise | day | dusk | night | vorca) echo "$m" ;;
 		*) echo auto ;;
 	esac
 }
@@ -74,7 +75,7 @@ current_sky() {
 
 # Weather from Open-Meteo (free, no account). Cached for 30 minutes. Prints clear|cloudy|rain|snow.
 current_weather() {
-	if [[ $(get weather off) != on ]]; then
+	if [[ $(get weather off) != on || $(mode) == vorca ]]; then
 		echo clear
 		return
 	fi
@@ -117,7 +118,7 @@ current_weather() {
 	fi
 }
 
-# Prints "sky" if the desktop shows a SkyLine wallpaper, "custom" if the user picked their own.
+# Prints "sky" if the desktop shows a VorcaOS wallpaper, "custom" if the user picked their own.
 desktop_wallpaper() {
 	[[ -f $APPLETS ]] || {
 		echo sky
@@ -165,6 +166,7 @@ look_for() {
 		day) echo "SkyLineSky SkyLine-Sky" ;;
 		dusk) echo "SkyLineDusk SkyLine-Dusk" ;;
 		night) echo "SkyLineNight SkyLine-Night" ;;
+		vorca) echo "SkyLineVorca SkyLine-Vorca" ;;
 	esac
 }
 
@@ -175,7 +177,7 @@ apply() {
 	weather=$(current_weather)
 	accent=$(get accent none)
 	key="$sky $weather $accent"
-	# Respect a wallpaper the user chose themselves: then SkyLine only changes the colors.
+	# Respect a wallpaper the user chose themselves: then VorcaOS only changes the colors.
 	if [[ $pick_wallpaper != wallpaper ]]; then
 		if [[ $(get wallpaper auto) == mine || $(desktop_wallpaper) == custom ]]; then
 			touch_wallpaper=no
@@ -210,7 +212,7 @@ apply() {
 
 	mkdir -p "$STATE_DIR"
 	echo "$key" >"$STATE"
-	# Title bars in the SkyLine window style follow the sky too.
+	# Title bars in the VorcaOS window style follow the sky too.
 	if command -v skyline-windows >/dev/null 2>&1; then skyline-windows sync >/dev/null 2>&1 || true; fi
 }
 
@@ -220,7 +222,8 @@ menu() {
 	state() { [[ $m == "$1" ]] && echo on || echo off; }
 	# shellcheck source=/dev/null
 	. "${SKYLINE_LIB:-/usr/lib/skyline}/i18n.sh"
-	choice=$(kdialog --title "$(t "SkyLine Sky")" --icon skyline --radiolist "$(t "How should your sky look?")" \
+	choice=$(kdialog --title "$(t "VorcaOS Sky")" --icon skyline --radiolist "$(t "How should your sky look?")" \
+		vorca "$(t "VorcaOS black")" "$(state vorca)" \
 		auto "$(t "Follow the time of day")" "$(state auto)" \
 		sunrise "$(t "Sunrise (peach)")" "$(state sunrise)" \
 		day "$(t "Day (blue sky)")" "$(state day)" \
@@ -236,7 +239,7 @@ case "${1:-status}" in
 		set_key wallpaper auto
 		apply "$(sky_for_now)" force wallpaper
 		;;
-	sunrise | day | dusk | night)
+	sunrise | day | dusk | night | vorca)
 		set_key mode "$1"
 		set_key wallpaper auto
 		apply "$1" force wallpaper
@@ -287,7 +290,7 @@ case "${1:-status}" in
 		;;
 	menu) menu ;;
 	json)
-		# For SkyLine's widgets (the sky pill in the top bar).
+		# For VorcaOS's widgets (the sky pill in the top bar).
 		python3 -c 'import json, sys; print(json.dumps(dict(zip(
     ["mode", "sky", "weather", "kind", "place", "lat", "lon", "wallpaper"], sys.argv[1:]))))' \
 			"$(mode)" "$(current_sky)" "$(get weather off)" "$(current_weather)" "$(get place '')" \

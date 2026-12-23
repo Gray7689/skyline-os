@@ -1,7 +1,7 @@
-# Builds the SkyLine ISO on GitHub's servers. Run it from the Actions tab ("Run workflow").
+# Builds the VorcaOS ISO on GitHub's servers. Run it from the Actions tab ("Run workflow").
 # The ISO (about 3 GB) is uploaded as a downloadable artifact for 30 days.
 # Artifact storage is free on public repositories; private repositories have a small storage quota.
-name: Build SkyLine ISO
+name: Build VorcaOS ISO
 
 on:
   workflow_dispatch:

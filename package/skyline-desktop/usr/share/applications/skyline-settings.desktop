@@ -1,17 +1,22 @@
 [Desktop Entry]
 Type=Application
-Name=SkyLine Settings
-Name[it]=Impostazioni di SkyLine
-GenericName=Customize SkyLine
-GenericName[it]=Personalizza SkyLine
-Comment=Sky, weather, taskbar, layout, apps and gaming
-Comment[it]=Cielo, meteo, barra, disposizione, app e giochi
+Name=VorcaOS Settings
+Name[it]=Impostazioni di VorcaOS
+GenericName=Customize VorcaOS
+GenericName[it]=Personalizza VorcaOS
+Comment=Theme, taskbar, layout, apps, Windows apps and gaming
+Comment[it]=Tema, barra, disposizione, app, app Windows e giochi
 Icon=skyline
 Exec=skyline-settings
 Terminal=false
 Categories=Settings;DesktopSettings;Qt;KDE;
 Keywords=theme;wallpaper;sky;night;dark;layout;panel;dock;customize;
-Actions=SkyAuto;SkyNight;TaskbarClear;TaskbarBlack;LayoutClassic;LayoutDock;LayoutMinimal;
+Actions=LayoutVorca;SkyAuto;SkyNight;TaskbarClear;TaskbarBlack;LayoutClassic;LayoutDock;LayoutMinimal;
+
+[Desktop Action LayoutVorca]
+Name=Layout: VorcaOS
+Name[it]=Disposizione: VorcaOS
+Exec=skyline-layout vorca
 
 [Desktop Action SkyAuto]
 Name=Sky: follow the time of day

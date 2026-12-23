@@ -1,0 +1,26 @@
+#!/bin/sh
+# Installs Wine (64-bit and 32-bit) so Windows programs can run. Run as root (skyline-winapps uses pkexec).
+set -eu
+# shellcheck source=/dev/null
+. "${SKYLINE_LIB:-/usr/lib/skyline}/i18n.sh"
+
+t "Turning on 32-bit support (many Windows programs need it) ..."; echo
+dpkg --add-architecture i386
+apt-get update -qq
+
+pkgs="wine wine64 wine32:i386 cabextract libgl1-mesa-dri:i386 mesa-vulkan-drivers mesa-vulkan-drivers:i386"
+# DXVK (faster 3D) and NVIDIA's 32-bit parts, when this PC's software sources have them.
+has() { apt-cache policy "$1" 2>/dev/null | grep -q 'Candidate: [0-9]'; }
+for p in dxvk dxvk-wine64 dxvk-wine32:i386; do
+	if has "$p"; then pkgs="$pkgs $p"; fi
+done
+if dpkg -s nvidia-driver >/dev/null 2>&1 && has nvidia-driver-libs:i386; then
+	pkgs="$pkgs nvidia-driver-libs:i386"
+fi
+
+t "Installing Wine (a few minutes) ..."; echo
+# --no-remove: stop instead of ever removing something you have.
+# shellcheck disable=SC2086
+DEBIAN_FRONTEND=noninteractive apt-get install -y --no-remove $pkgs
+echo
+t "Windows apps are ready. Double-click a .exe or .msi file to run it. You can close this window."; echo

@@ -34,7 +34,7 @@ Item {
         anchors.margins: Kirigami.Units.largeSpacing
         spacing: Kirigami.Units.largeSpacing
 
-        // a new SkyLine version is out
+        // a new VorcaOS version is out
         Rectangle {
             visible: panel.updateText !== ""
             Layout.fillWidth: true
@@ -91,7 +91,7 @@ Item {
                             if (panel.temperature) bits.push(panel.skyName)
                             if (panel.weatherName && panel.sky.weather === "on") bits.push(panel.weatherName)
                             if (panel.city) bits.push(panel.city)
-                            return bits.length ? bits.join(" · ") : i18n("Set your city in SkyLine Settings to see the temperature")
+                            return bits.length ? bits.join(" · ") : i18n("Set your city in VorcaOS Settings to see the temperature")
                         }
                         wrapMode: Text.WordWrap
                     }
@@ -191,7 +191,7 @@ Item {
         PC3.ToolButton {
             Layout.alignment: Qt.AlignRight
             icon.name: "configure"
-            text: i18n("SkyLine Settings")
+            text: i18n("VorcaOS Settings")
             onClicked: panel.openAndClose("skyline-settings")
         }
     }

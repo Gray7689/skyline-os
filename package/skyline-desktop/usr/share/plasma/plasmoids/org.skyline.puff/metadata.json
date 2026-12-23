@@ -3,17 +3,17 @@
     "KPlugin": {
         "Authors": [
             {
-                "Name": "SkyLine"
+                "Name": "VorcaOS"
             }
         ],
         "Category": "Utilities",
-        "Description": "Puff, your SkyLine Assistant, in the taskbar",
+        "Description": "Puff, your VorcaOS Assistant, in the taskbar",
         "Icon": "skyline",
         "Id": "org.skyline.puff",
         "License": "GPL-2.0-or-later",
         "Name": "Puff",
         "Version": "1.3",
-        "Description[it]": "Puff, la nuvoletta di SkyLine: cliccalo per chiacchierare"
+        "Description[it]": "Puff, la nuvoletta di VorcaOS: cliccalo per chiacchierare"
     },
     "X-Plasma-API-Minimum-Version": "6.0"
 }

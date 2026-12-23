@@ -1,4 +1,4 @@
-"""Qt pieces shared by SkyLine's apps (Settings, Setup, Puff): picture cards, headings, Puff himself."""
+"""Qt pieces shared by VorcaOS's apps (Settings, Setup, Puff): picture cards, headings, Puff himself."""
 import math
 
 import skyline_common as sk
@@ -56,7 +56,7 @@ def thumb(wallpaper, w=200, h=112):
     pm = QPixmap(str(sk.WALLPAPERS / wallpaper / "contents/screenshot.png"))
     if pm.isNull():
         pm = QPixmap(w, h)
-        pm.fill(QColor("#FFD8CC"))
+        pm.fill(QColor("#101010"))
     return pm.scaled(w, h, Qt.AspectRatioMode.KeepAspectRatioByExpanding, Qt.TransformationMode.SmoothTransformation)
 
 
@@ -159,7 +159,7 @@ PUFF = [
     ".owwwwwmmwwwwwo.",
     "..oooooooooooo..",
 ]
-PUFF_COLORS = {"o": "#23264A", "w": "#FFFFFF", "e": "#23264A", "m": "#23264A", "b": "#FFB3A6"}
+PUFF_COLORS = {"o": "#3A3A3A", "w": "#FFFFFF", "e": "#111111", "m": "#111111", "b": "#C8C8C8"}
 
 
 class Puff(QWidget):

@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# skyline-trim: pick preinstalled apps you don't need, and remove them.
+# Nothing is ticked for you. The terminal shows everything that will go, and asks before removing.
+set -euo pipefail
+# shellcheck source=/dev/null
+. "${SKYLINE_LIB:-/usr/lib/skyline}/i18n.sh"
+
+case "${1:-}" in
+	-h | --help)
+		sed -n '2,3s/^# \{0,1\}//p' "$0"
+		exit 0
+		;;
+esac
+
+EXTRAS=(akregator dragonplayer juk kaddressbook kmail kmouse kmousetool kmouth kmag knotes
+	konqueror kontrast korganizer kwalletmanager libreoffice-base libreoffice-calc libreoffice-draw
+	libreoffice-impress libreoffice-math libreoffice-writer sweeper xterm)
+rows=()
+for p in "${EXTRAS[@]}"; do
+	if [[ $(dpkg-query -W -f='${Status}' "$p" 2>/dev/null) == "install ok installed" ]]; then
+		rows+=("$p" "$p: $(dpkg-query -W -f='${binary:Summary}' "$p")" off)
+	fi
+done
+if ((${#rows[@]} == 0)); then
+	kdialog --title "$(t "Remove apps")" --icon skyline --msgbox "$(t "Nothing to remove: your system is already lean.")"
+	exit 0
+fi
+picked=$(kdialog --title "$(t "Remove apps")" --icon skyline --geometry 640x520 --separate-output --checklist \
+	"$(t "Tick the apps you don't need. You'll see the full list again before anything is removed.")" "${rows[@]}") || exit 0
+[[ -n $picked ]] || exit 0
+mapfile -t apps <<<"$picked"
+exec konsole --hold -e sudo apt-get remove "${apps[@]}"

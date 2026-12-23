@@ -1,4 +1,4 @@
-// The SkyLine Cloud Menu: Puff's greeting, search (apps, files, or ask Puff), pinned apps,
+// The VorcaOS Cloud Menu: Puff's greeting, search (apps, files, or ask Puff), pinned apps,
 // all apps, the sky buttons, and lock / sleep / restart / power off.
 import QtQuick
 import QtQuick.Layouts

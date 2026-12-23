@@ -1,4 +1,4 @@
-"""Shared helpers for SkyLine's apps (SkyLine Settings and the SkyLine Assistant).
+"""Shared helpers for VorcaOS's apps (VorcaOS Settings and the VorcaOS Assistant).
 
 Everything here calls the same command-line tools a user can run (skyline-sky, skyline-layout, ...),
 so the apps, the Assistant and the terminal always agree.
@@ -23,7 +23,7 @@ WALLPAPERS = DATA_ROOT / "usr/share/wallpapers"
 PREVIEWS = DATA_ROOT / "usr/share/skyline/previews"
 LOGO = str(DATA_ROOT / "usr/share/skyline/logo.png")
 
-VERSION_FALLBACK = "1.3.0"
+VERSION_FALLBACK = "2.0.0"
 
 APPS = {  # id: (name, short description)
     "claude": ("Claude", tr("AI assistant by Anthropic")),
@@ -50,7 +50,7 @@ FLATPAK_IDS = {
 
 
 def installed_apps():
-    """Set of SkyLine app ids that are already installed."""
+    """Set of VorcaOS app ids that are already installed."""
     found = set()
     code, out = run("flatpak", "list", "--app", "--columns=application", timeout=20)
     if code == 0:
@@ -63,19 +63,21 @@ def installed_apps():
 
 
 SKIES = {
+    "vorca": tr("VorcaOS black"),
     "auto": tr("Follow the time of day"),
     "sunrise": tr("Sunrise"),
     "day": tr("Day"),
     "dusk": tr("Dusk"),
     "night": tr("Night"),
 }
-SKY_WALLPAPER = {"sunrise": "SkyLine-Peach", "day": "SkyLine-Sky", "dusk": "SkyLine-Dusk", "night": "SkyLine-Night"}
+SKY_WALLPAPER = {"vorca": "SkyLine-Vorca", "sunrise": "SkyLine-Peach", "day": "SkyLine-Sky", "dusk": "SkyLine-Dusk", "night": "SkyLine-Night"}
 
 LAYOUTS = {
+    "vorca": tr("VorcaOS: black bar, Start menu and search"),
     "classic": tr("Classic: one bar at the bottom"),
     "dock": tr("Dock: top bar and an app dock"),
     "minimal": tr("Minimal: one small floating bar"),
-    "shell": tr("SkyLine Shell: top bar and a dock with Puff"),
+    "shell": tr("Cloud Shell: top bar and a dock with Puff"),
 }
 
 TASKBARS = {
@@ -221,6 +223,7 @@ SHORTCUTS = {
     "file manager": ["dolphin"],
     "browser": ["x-www-browser"],
     "system settings": ["systemsettings"],
+    "windows apps": ["skyline-winapps"],
 }
 SHORTCUTS_IT = {"impostazioni": "settings", "negozio": "store", "file": "files", "cartelle": "files",
                 "gestore file": "files", "browser": "browser", "impostazioni di sistema": "system settings",
@@ -287,7 +290,7 @@ def set_sky(mode):
 def keep_own_wallpaper(on):
     start("skyline-sky", "wallpaper", "mine" if on else "auto")
     return (tr("Got it: I'll never change your wallpaper, only the colors.") if on
-            else tr("SkyLine may change the wallpaper again when you pick a sky."))
+            else tr("VorcaOS may change the wallpaper again when you pick a sky."))
 
 
 def set_layout(name):
@@ -337,9 +340,15 @@ def set_accent(name_or_hex):
     return tr("Accent color set to {name}.").format(name=ACCENT_NAMES.get(name_or_hex, name_or_hex))
 
 
+def winapps_status():
+    """'ready' (Windows programs can run) or 'missing'."""
+    code, _ = run("skyline-winapps", "status", timeout=20)
+    return "ready" if code == 0 else "missing"
+
+
 def update_skyline():
     start("skyline-update-screen")
-    return tr("Opening the update screen. If there's a new SkyLine, it installs it (it may ask for your password).")
+    return tr("Opening the update screen. If there's a new VorcaOS, it installs it (it may ask for your password).")
 
 
 def install_apps(ids):

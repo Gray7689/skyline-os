@@ -1,6 +1,6 @@
 [Plymouth Theme]
-Name=SkyLine
-Description=SkyLine boot splash: the logo on a peach sky
+Name=VorcaOS
+Description=VorcaOS boot splash: the logo on a peach sky
 ModuleName=script
 
 [script]

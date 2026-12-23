@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the SkyLine ISO.
+# Build the VorcaOS ISO.
 #
 #   sudo ./build.sh               build skyline-1.0-amd64.hybrid.iso
 #   sudo ./build.sh --no-claude   build without the Claude app pre-installed
@@ -27,9 +27,9 @@ for arg in "$@"; do
 	esac
 done
 
-say() { printf '\n\033[1;35mSkyLine:\033[0m %s\n' "$*"; }
+say() { printf '\n\033[1;35mVorcaOS:\033[0m %s\n' "$*"; }
 die() {
-	printf '\n\033[1;31mSkyLine build stopped:\033[0m %s\n' "$*" >&2
+	printf '\n\033[1;31mVorcaOS build stopped:\033[0m %s\n' "$*" >&2
 	exit 1
 }
 
@@ -61,7 +61,7 @@ if grep -rlI $'\r' auto config hooks-optional package tools >/dev/null 2>&1; the
 fi
 chmod 0755 auto/* config/hooks/normal/*.hook.chroot hooks-optional/*.hook.chroot tools/*.sh
 
-say "packaging SkyLine (skyline-desktop)"
+say "packaging VorcaOS (skyline-desktop)"
 rm -rf config/packages.chroot
 mkdir -p config/packages.chroot
 cp "$(bash tools/build-deb.sh)" config/packages.chroot/
@@ -71,7 +71,7 @@ if ((WITH_CLAUDE)); then
 	cp hooks-optional/0520-skyline-claude.hook.chroot config/hooks/normal/
 	say "the Claude app will be pre-installed"
 else
-	say "building without the Claude app (SkyLine Apps can add it later)"
+	say "building without the Claude app (VorcaOS Apps can add it later)"
 fi
 
 say "branding the USB boot menu"
@@ -82,7 +82,7 @@ for d in grub-pc isolinux syslinux_common; do
 		cp -r "/usr/share/live/build/bootloaders/$d" config/bootloaders/
 	fi
 done
-{ grep -rlI 'Live system' config/bootloaders || true; } | xargs -r sed -i 's/Live system/SkyLine/g'
+{ grep -rlI 'Live system' config/bootloaders || true; } | xargs -r sed -i 's/Live system/VorcaOS/g'
 while IFS= read -r -d '' png; do
 	cp assets/boot-splash.png "$png"
 	rm -f "$(dirname "$png")/splash.svg" "$(dirname "$png")/splash.svg.in"
@@ -93,7 +93,7 @@ if ((CLEAN)); then
 	lb clean --purge
 fi
 
-say "building SkyLine. This takes 30-90 minutes and downloads about 3 GB. Grab a snack."
+say "building VorcaOS. This takes 30-90 minutes and downloads about 3 GB. Grab a snack."
 lb config
 lb build
 

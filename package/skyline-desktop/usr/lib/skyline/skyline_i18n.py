@@ -1,10 +1,10 @@
-"""SkyLine translations.
+"""VorcaOS translations.
 
 English is written in the code. Other languages live in /usr/share/skyline/l10n/<lang>.json,
 a plain {"English text": "translated text"} map that anyone can edit or extend.
 
-The language is KDE's own setting (System Settings > Region & Language, or SkyLine's setup),
-so SkyLine and the rest of the desktop always agree.
+The language is KDE's own setting (System Settings > Region & Language, or VorcaOS's setup),
+so VorcaOS and the rest of the desktop always agree.
 
     tr("Hello")                      -> "Ciao" when the desktop is in Italian
     python3 skyline_i18n.py "Hello"  -> the same, for shell scripts

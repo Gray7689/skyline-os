@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""SkyLine update screen: a full-screen "Updating SkyLine" with Puff, spinning dots and a percentage.
+"""VorcaOS update screen: a full-screen "Updating VorcaOS" with Puff, spinning dots and a percentage.
 
 Usage: skyline-update-screen [--demo]
-Downloads the newest SkyLine from GitHub, checks it, and installs it (asks for the password once).
+Downloads the newest VorcaOS from GitHub, checks it, and installs it (asks for the password once).
 Esc makes it a normal window. In a terminal, `skyline-update install` does the same in text.
 --demo shows the screen without changing anything (for trying it out).
 """
@@ -27,7 +27,8 @@ from PyQt6.QtGui import QColor, QFont, QIcon, QLinearGradient, QPainter  # noqa:
 from PyQt6.QtWidgets import QApplication, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget  # noqa: E402
 
 SKY_COLORS = {"sunrise": ("#FFD8CC", "#FFB8A3", "#23264A"), "day": ("#CDEBFF", "#8FC9FF", "#1F2A44"),
-              "dusk": ("#E4DBFF", "#B9A3FF", "#2A2350"), "night": ("#2E3360", "#14172B", "#EEF0FF")}
+              "dusk": ("#E4DBFF", "#B9A3FF", "#2A2350"), "night": ("#2E3360", "#14172B", "#EEF0FF"),
+              "vorca": ("#0B0B0B", "#000000", "#F5F5F5")}
 FUN = ["Polishing the clouds…", "Teaching Puff new tricks…", "Painting the sky…", "Fluffing the pillows…",
        "Tidying up the stars…", "Almost there…"]
 
@@ -60,12 +61,12 @@ class Updater(QObject):
     def _run(self):
         if self.demo:
             for i in range(101):
-                self.progress.emit(i, tr("Downloading SkyLine {version}…").format(version="9.9") if i < 60
+                self.progress.emit(i, tr("Downloading VorcaOS {version}…").format(version="9.9") if i < 60
                                    else tr("Installing…"))
                 time.sleep(0.06)
             self.finished.emit("done", "9.9")
             return
-        self.progress.emit(0, tr("Looking for the newest SkyLine…"))
+        self.progress.emit(0, tr("Looking for the newest VorcaOS…"))
         try:
             req = urllib.request.Request(f"https://api.github.com/repos/{update_repo()}/releases/latest",
                                          headers={"Accept": "application/vnd.github+json"})
@@ -84,7 +85,7 @@ class Updater(QObject):
                 sha = a
         installed = sk.skyline_version()
         if not deb or not version:
-            self.finished.emit("error", tr("The latest release has no SkyLine package yet. Try again later."))
+            self.finished.emit("error", tr("The latest release has no VorcaOS package yet. Try again later."))
             return
         if not newer(version, installed):
             self.finished.emit("uptodate", installed)
@@ -103,7 +104,7 @@ class Updater(QObject):
                 out.write(chunk)
                 got += len(chunk)
                 if total:
-                    self.progress.emit(60 * got / total, tr("Downloading SkyLine {version}…").format(version=version))
+                    self.progress.emit(60 * got / total, tr("Downloading VorcaOS {version}…").format(version=version))
 
         # 2) check it: 60 - 62 %
         self.progress.emit(60, tr("Checking the download…"))
@@ -205,9 +206,9 @@ class ProgressLine(QWidget):
 class UpdateScreen(QWidget):
     def __init__(self, demo=False):
         super().__init__()
-        self.setWindowTitle(tr("Updating SkyLine"))
+        self.setWindowTitle(tr("Updating VorcaOS"))
         self.setWindowIcon(QIcon.fromTheme("skyline", QIcon(sk.LOGO)))
-        sky = "night"
+        sky = "vorca"
         code, out = sk.run("skyline-sky", "status", timeout=10)
         m = re.search(r"^sky now: (\w+)", out or "", re.M)
         if code == 0 and m and m.group(1) in SKY_COLORS:
@@ -218,7 +219,7 @@ class UpdateScreen(QWidget):
 
         self.puff = Puff(pixel=9)
         self.spinner = Spinner(ink)
-        self.title = self.label(tr("Updating SkyLine"), 30, QFont.Weight.Bold)
+        self.title = self.label(tr("Updating VorcaOS"), 30, QFont.Weight.Bold)
         self.percent = self.label("0%", 54, QFont.Weight.Light)
         self.bar = ProgressLine(ink)
         self.step = self.label(tr("Getting ready…"), 13, QFont.Weight.Normal, 0.85)
@@ -309,7 +310,7 @@ class UpdateScreen(QWidget):
         self.warning.hide()
         self.primary.show()
         if result == "done":
-            self.title.setText(tr("SkyLine {version} is ready!").format(version=info))
+            self.title.setText(tr("VorcaOS {version} is ready!").format(version=info))
             self.percent.setText("✓")
             self.bar.set(100)
             self.step.setText(tr("Restart your computer to finish the update."))
@@ -319,10 +320,10 @@ class UpdateScreen(QWidget):
             self.secondary.clicked.connect(self.close)
             self.secondary.show()
         elif result == "uptodate":
-            self.title.setText(tr("SkyLine is up to date"))
+            self.title.setText(tr("VorcaOS is up to date"))
             self.percent.setText("✓")
             self.bar.hide()
-            self.step.setText(tr("You have SkyLine {version}, the newest one.").format(version=info))
+            self.step.setText(tr("You have VorcaOS {version}, the newest one.").format(version=info))
             self.primary.setText(tr("Close"))
             self.primary.clicked.connect(self.close)
         else:

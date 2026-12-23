@@ -3,16 +3,16 @@
     "KPlugin": {
         "Authors": [
             {
-                "Name": "SkyLine"
+                "Name": "VorcaOS"
             }
         ],
         "Category": "",
-        "Description": "SkyLine: a cute pastel sky that follows your day",
+        "Description": "VorcaOS: a cute pastel sky that follows your day",
         "Id": "org.skyline.desktop",
         "License": "GPL-2.0-or-later",
-        "Name": "SkyLine",
+        "Name": "VorcaOS",
         "Version": "1.0"
     },
-    "Keywords": "Desktop;Workspace;Appearance;Look and Feel;Splash;SkyLine",
+    "Keywords": "Desktop;Workspace;Appearance;Look and Feel;Splash;VorcaOS",
     "X-Plasma-APIVersion": "2"
 }

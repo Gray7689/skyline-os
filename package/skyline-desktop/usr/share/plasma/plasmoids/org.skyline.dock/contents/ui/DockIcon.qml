@@ -1,4 +1,4 @@
-// One app in the SkyLine Dock: the icon grows a little on hover, bounces while the app starts,
+// One app in the VorcaOS Dock: the icon grows a little on hover, bounces while the app starts,
 // and shows a dot when it's running (a longer pill for the window you're using).
 import QtQuick
 import org.kde.plasma.core as PlasmaCore

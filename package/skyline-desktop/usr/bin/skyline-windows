@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # skyline-windows: how window title bars look.
 #
-#   skyline-windows skyline    SkyLine style: three round buttons, colors follow the sky
+#   skyline-windows skyline    VorcaOS style: three round buttons, colors follow the sky
+#   skyline-windows vorca      VorcaOS style: flat, square and black
 #   skyline-windows breeze     KDE's Breeze style
 #   skyline-windows left       buttons on the left (close, minimize, maximize)
 #   skyline-windows right      buttons on the right (minimize, maximize, close)
@@ -13,7 +14,7 @@ CONF_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/skyline"
 CONF="$CONF_DIR/windows.conf"
 
 usage() {
-	sed -n '2,10s/^# \{0,1\}//p' "$0"
+	sed -n '2,11s/^# \{0,1\}//p' "$0"
 }
 
 get() { # get KEY DEFAULT
@@ -37,7 +38,7 @@ mood() { # the SkyLine-<Mood> theme for the sky on screen now
 	case $sky in
 		day) echo Sky ;;
 		dusk) echo Dusk ;;
-		night) echo Night ;;
+		night | vorca) echo Night ;;
 		*) echo Peach ;;
 	esac
 }
@@ -48,8 +49,9 @@ apply() {
 	local style buttons theme
 	style=$(get style breeze)
 	buttons=$(get buttons left)
-	if [[ $style == skyline ]]; then
-		theme="__aurorae__svg__SkyLine-$(mood)"
+	if [[ $style == skyline || $style == vorca ]]; then
+		theme="__aurorae__svg__SkyLine-Vorca"
+		[[ $style == skyline ]] && theme="__aurorae__svg__SkyLine-$(mood)"
 		# Already showing it? Then don't make KWin reload (it would flicker every sky tick).
 		if [[ $(kreadconfig6 --file kwinrc --group org.kde.kdecoration2 --key theme 2>/dev/null) == "$theme" &&
 			${1:-} == quiet ]]; then
@@ -63,7 +65,7 @@ apply() {
 		kw --key theme Breeze
 	fi
 	if [[ $buttons == right ]]; then
-		kw --key ButtonsOnLeft "M"
+		kw --key ButtonsOnLeft ""
 		kw --key ButtonsOnRight "IAX"
 	else
 		kw --key ButtonsOnLeft "XIA"
@@ -73,7 +75,7 @@ apply() {
 }
 
 case "${1:-status}" in
-	skyline | breeze)
+	skyline | breeze | vorca)
 		set_key style "$1"
 		apply
 		;;
@@ -82,7 +84,7 @@ case "${1:-status}" in
 		apply
 		;;
 	sync)
-		# Only the SkyLine style changes with the sky; leave Breeze (or anything the user set) alone.
+		# Only the VorcaOS style changes with the sky; leave Breeze (or anything the user set) alone.
 		[[ $(get style none) == skyline ]] && apply quiet
 		;;
 	status)

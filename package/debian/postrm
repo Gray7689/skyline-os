@@ -1,5 +1,5 @@
 #!/bin/sh
-# skyline-desktop: give the diverted files back to their Debian packages when SkyLine is removed.
+# skyline-desktop: give the diverted files back to their Debian packages when VorcaOS is removed.
 set -e
 undivert() {
 	dpkg-divert --package skyline-desktop --remove --rename \

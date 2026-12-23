@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Run with Windows Apps
+Name[it]=Esegui con App Windows
+Icon=application-x-ms-dos-executable
+Exec=skyline-winapps run %f
+Terminal=false
+NoDisplay=true
+MimeType=application/x-ms-dos-executable;application/x-msdos-program;application/x-msdownload;application/vnd.microsoft.portable-executable;application/x-msi;application/x-bat;application/x-ms-shortcut;

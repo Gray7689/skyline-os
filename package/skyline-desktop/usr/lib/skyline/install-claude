@@ -1,6 +1,6 @@
 #!/bin/sh
 # Adds Anthropic's apt repository and installs the Claude desktop app (Linux beta).
-# Run as root (SkyLine Apps starts it with pkexec). Steps follow code.claude.com/docs/en/desktop-linux
+# Run as root (VorcaOS Apps starts it with pkexec). Steps follow code.claude.com/docs/en/desktop-linux
 set -eu
 
 KEY=/usr/share/keyrings/claude-desktop-archive-keyring.asc

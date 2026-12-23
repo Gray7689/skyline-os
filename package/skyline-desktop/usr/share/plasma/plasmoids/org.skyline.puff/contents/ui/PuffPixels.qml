@@ -1,4 +1,4 @@
-// Puff, the SkyLine pixel cloud. Set `size` (height in pixels); Puff bobs and blinks.
+// Puff, the VorcaOS pixel cloud. Set `size` (height in pixels); Puff bobs and blinks.
 import QtQuick
 
 Item {

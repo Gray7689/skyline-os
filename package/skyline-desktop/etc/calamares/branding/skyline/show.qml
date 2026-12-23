@@ -1,4 +1,4 @@
-// SkyLine installer slideshow, shown while files are copied.
+// VorcaOS installer slideshow, shown while files are copied.
 import QtQuick 2.0;
 import calamares.slideshow 1.0;
 
@@ -35,8 +35,8 @@ Presentation
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap
             font.pixelSize: 18
-            color: "#23264A"
-            text: "Welcome to SkyLine. Sit back while it installs."
+            color: "#F5F5F5"
+            text: "Welcome to VorcaOS. Sit back while it installs."
         }
     }
 
@@ -57,8 +57,8 @@ Presentation
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap
             font.pixelSize: 18
-            color: "#23264A"
-            text: "Make it yours: right-click the desktop or open SkyLine Settings to change panels, widgets, colors and layouts."
+            color: "#F5F5F5"
+            text: "Make it yours: right-click the desktop or open VorcaOS Settings to change panels, widgets, colors and layouts."
         }
     }
 
@@ -79,8 +79,8 @@ Presentation
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap
             font.pixelSize: 18
-            color: "#23264A"
-            text: "Your sky follows the day: sunrise, day, dusk and night. Install Claude, Discord, Steam and more with SkyLine Apps."
+            color: "#F5F5F5"
+            text: "Your sky follows the day: sunrise, day, dusk and night. Install Claude, Discord, Steam and more with VorcaOS Apps."
         }
     }
 

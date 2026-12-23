@@ -1,6 +1,6 @@
 [Icon Theme]
-Name=SkyLine
-Comment=SkyLine folders and logo, everything else from Breeze
+Name=VorcaOS
+Comment=VorcaOS folders and logo, everything else from Breeze
 Inherits=breeze,hicolor
 Directories=places/scalable,apps/scalable
 

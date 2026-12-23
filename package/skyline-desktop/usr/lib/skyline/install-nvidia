@@ -1,5 +1,5 @@
 #!/bin/sh
-# Installs NVIDIA's own graphics driver, Secure Boot friendly. Run as root (SkyLine starts it with pkexec).
+# Installs NVIDIA's own graphics driver, Secure Boot friendly. Run as root (VorcaOS starts it with pkexec).
 # Steps: non-free sources, kernel headers + DKMS, Secure Boot signing key, driver, display support.
 set -eu
 # shellcheck source=/dev/null

@@ -1,4 +1,4 @@
-// SkyLine layout "Classic": one bar along the bottom.
+// VorcaOS layout "Classic": one bar along the bottom.
 var old = panels();
 for (var i = 0; i < old.length; i++) {
     old[i].remove();

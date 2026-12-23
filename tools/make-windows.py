@@ -12,6 +12,7 @@ buttons are plain vector circles.
 import base64
 import importlib.util
 import io
+import re
 import shutil
 from pathlib import Path
 
@@ -225,6 +226,73 @@ PaddingRight={PAD}
 """
 
 
+# ---------------------------------------------------------------- VorcaOS: square, flat, black
+
+VB_W, VB_H = 46, 30         # one wide button; the whole title bar height
+
+
+def vorca_frame(p):
+    def square(fill, border, alpha):
+        W, H = 120 * S, 110 * S
+        img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        d.rectangle((PAD * S, (PAD + 2) * S, W - PAD * S, H - (PAD - 2) * S), fill=(0, 0, 0, alpha))
+        img = img.filter(ImageFilter.GaussianBlur(5 * S))
+        d = ImageDraw.Draw(img)
+        box = (PAD * S, PAD * S, W - PAD * S - 1, H - PAD * S - 1)
+        d.rectangle(box, fill=hex_rgb(border) + (255,))
+        d.rectangle((box[0] + S, box[1] + S, box[2] - S, box[3] - S), fill=hex_rgb(fill) + (255,))
+        return img
+    pieces = {}
+    for state, fill, border, alpha in [("decoration", p["header"], "#3A3A3A", 170),
+                                       ("decoration-inactive", p["header_inactive"], "#242424", 110)]:
+        pieces[state] = slices(square(fill, border, alpha), PAD + 1, PAD + VB_H + 1, PAD + 1, PAD + 1)
+    for state, fill in [("decoration-maximized", p["header"]), ("decoration-maximized-inactive", p["header_inactive"])]:
+        pieces[state] = slices(Image.new("RGBA", (12 * S, (VB_H + 2) * S), hex_rgb(fill) + (255,)), 1, VB_H, 1, 1)
+    lines = ['<?xml version="1.0" encoding="UTF-8"?>',
+             '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" '
+             'width="400" height="400" version="1.1">']
+    for prefix, pcs in pieces.items():
+        lines += [f'  <g id="{prefix}">'] + frame_svg_elements(prefix, pcs) + ["  </g>"]
+    return "\n".join(lines + ["</svg>"]) + "\n"
+
+
+def vorca_button(kind):
+    x, y = VB_W / 2, VB_H / 2
+    shapes = {
+        "close": f"M{x - 5},{y - 5} L{x + 5},{y + 5} M{x + 5},{y - 5} L{x - 5},{y + 5}",
+        "minimize": f"M{x - 5},{y + .5} L{x + 5},{y + .5}",
+        "maximize": f"M{x - 4.5},{y - 4.5} h9 v9 h-9 Z",
+        "restore": f"M{x - 4.5},{y - 2.5} h7 v7 h-7 Z M{x - 2.5},{y - 2.5} v-2 h7 v7 h-2",
+    }
+
+    def draw(ink, back):
+        fill = f'fill="{back}"' if back else 'fill="#000000" fill-opacity="0.004"'
+        return (f'<rect width="{VB_W}" height="{VB_H}" {fill}/>'
+                f'<path d="{shapes[kind]}" stroke="{ink}" stroke-width="1.1" fill="none"/>')
+    hover, press = ("#D92C3A", "#A8202C") if kind == "close" else ("#2A2A2A", "#3D3D3D")
+    states = {"active": draw("#F5F5F5", None), "hover": draw("#FFFFFF", hover), "pressed": draw("#FFFFFF", press),
+              "inactive": draw("#8A8A8A", None), "hover-inactive": draw("#FFFFFF", hover),
+              "pressed-inactive": draw("#FFFFFF", press), "deactivated": draw("#4A4A4A", None),
+              "deactivated-inactive": draw("#4A4A4A", None)}
+    lines = ['<?xml version="1.0" encoding="UTF-8"?>',
+             f'<svg xmlns="http://www.w3.org/2000/svg" width="{VB_W * 9}" height="{VB_H}" version="1.1">']
+    for i, (state, body) in enumerate(states.items()):
+        lines.append(f'  <g id="{state}-center" transform="translate({i * (VB_W + 2)},0)">{body}</g>')
+    return "\n".join(lines + ["</svg>"]) + "\n"
+
+
+def vorca_rc(p):
+    text = rc(p)
+    for key, value in {"TitleAlignment": "Left", "BorderLeft": 1, "BorderRight": 1, "BorderBottom": 1,
+                       "TitleEdgeTop": 1, "TitleEdgeBottom": 0, "TitleEdgeLeft": 8, "TitleEdgeRight": 1,
+                       "TitleEdgeTopMaximized": 0, "TitleEdgeBottomMaximized": 0, "TitleEdgeLeftMaximized": 8,
+                       "TitleEdgeRightMaximized": 0, "TitleHeight": VB_H, "ButtonWidth": VB_W,
+                       "ButtonHeight": VB_H, "ButtonSpacing": 0}.items():
+        text = re.sub(rf"(?m)^{key}=.*$", f"{key}={value}", text)
+    return text
+
+
 def main():
     for mood, p in PALETTES.items():
         name = f"SkyLine-{mood}"
@@ -233,15 +301,16 @@ def main():
             shutil.rmtree(d)
         d.mkdir(parents=True)
         night = mood == "Night"
-        (d / "decoration.svg").write_text(decoration_svg(p))
+        vorca = mood == "Vorca"
+        (d / "decoration.svg").write_text(vorca_frame(p) if vorca else decoration_svg(p))
         for kind in DOTS:
-            (d / f"{kind}.svg").write_text(button_svg(kind, p, night))
-        (d / f"{name}rc").write_text(rc(p))
+            (d / f"{kind}.svg").write_text(vorca_button(kind) if vorca else button_svg(kind, p, night))
+        (d / f"{name}rc").write_text(vorca_rc(p) if vorca else rc(p))
         (d / "metadata.desktop").write_text(
-            "[Desktop Entry]\n"
-            f"Name=SkyLine {mood}\n"
-            "Comment=SkyLine window style: three round buttons\n"
-            "X-KDE-PluginInfo-Author=SkyLine\n"
+            "[Desktop Entry]\n" +
+            ("Name=VorcaOS Black\nComment=VorcaOS window style: flat and square\n" if vorca else
+             f"Name=VorcaOS {mood}\nComment=VorcaOS window style: three round buttons\n") +
+            "X-KDE-PluginInfo-Author=VorcaOS\n"
             f"X-KDE-PluginInfo-Name={name}\n"
             "X-KDE-PluginInfo-Version=1.3\n"
             "X-KDE-PluginInfo-License=GPL-2.0-or-later\n"

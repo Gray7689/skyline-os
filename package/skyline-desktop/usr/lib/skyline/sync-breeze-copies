@@ -1,8 +1,8 @@
 #!/bin/sh
-# Build SkyLine's lock screen and login screen on top of the installed Breeze ones.
+# Build VorcaOS's lock screen and login screen on top of the installed Breeze ones.
 # Runs when skyline-desktop is installed, and again (dpkg trigger) whenever Breeze is updated,
 # so the copied Breeze parts always match the Plasma version on this computer.
-# If Breeze isn't there, SkyLine's versions are removed and KDE's defaults are used: never a broken screen.
+# If Breeze isn't there, VorcaOS's versions are removed and KDE's defaults are used: never a broken screen.
 set -eu
 
 SKY=/usr/share/skyline
@@ -43,10 +43,10 @@ if [ -f "$BREEZE_SDDM/Main.qml" ] && [ -f "$BREEZE_SDDM/metadata.desktop" ] && [
 	cp -a "$BREEZE_SDDM/." "$tmp/"
 	mv "$tmp/Main.qml" "$tmp/BreezeMain.qml"
 	cp "$SKY/sddm/"*.qml "$tmp/"
-	sed -i -e 's/^Name=.*/Name=SkyLine/' -e 's/^Theme-Id=.*/Theme-Id=skyline/' \
-		-e 's/^Description=.*/Description=SkyLine login screen/' "$tmp/metadata.desktop"
+	sed -i -e 's/^Name=.*/Name=VorcaOS/' -e 's/^Theme-Id=.*/Theme-Id=skyline/' \
+		-e 's/^Description=.*/Description=VorcaOS login screen/' "$tmp/metadata.desktop"
 	fix_perms "$tmp"
 	mv "$tmp" "$OUR_SDDM"
 	mkdir -p /etc/sddm.conf.d
-	printf '# Written by skyline-desktop: use the SkyLine login screen.\n[Theme]\nCurrent=skyline\n' >"$SDDM_CONF"
+	printf '# Written by skyline-desktop: use the VorcaOS login screen.\n[Theme]\nCurrent=skyline\n' >"$SDDM_CONF"
 fi

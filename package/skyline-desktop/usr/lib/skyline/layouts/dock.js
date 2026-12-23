@@ -1,4 +1,4 @@
-// SkyLine layout "Dock": a thin top bar plus a centered app dock at the bottom.
+// VorcaOS layout "Dock": a thin top bar plus a centered app dock at the bottom.
 var old = panels();
 for (var i = 0; i < old.length; i++) {
     old[i].remove();

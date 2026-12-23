@@ -19,7 +19,7 @@ find "$stage" -type f -exec chmod 0644 {} +
 chmod 0755 "$stage"/usr/bin/* \
 	"$stage"/usr/lib/skyline/install-apps "$stage"/usr/lib/skyline/install-claude \
 	"$stage"/usr/lib/skyline/install-nvidia "$stage"/usr/lib/skyline/ensure-nonfree \
-	"$stage"/usr/lib/skyline/dnd-hold "$stage"/usr/lib/skyline/sync-breeze-copies
+	"$stage"/usr/lib/skyline/install-winapps "$stage"/usr/lib/skyline/dnd-hold "$stage"/usr/lib/skyline/sync-breeze-copies
 
 mkdir -p "$stage/DEBIAN"
 cp package/debian/control "$stage/DEBIAN/control"

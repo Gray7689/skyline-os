@@ -1,4 +1,4 @@
-// SkyLine Sky: a pill in the top bar with the sky and the temperature.
+// VorcaOS Sky: a pill in the top bar with the sky and the temperature.
 // Click it for quick switches: the sky, Game Mode, real weather, the taskbar look and Puff.
 import QtQuick
 import QtQuick.Layouts
@@ -19,7 +19,7 @@ PlasmoidItem {
     readonly property string weatherName: ({ clear: i18n("Clear"), cloudy: i18n("Cloudy"), rain: i18n("Rain"),
                                              snow: i18n("Snow") })[sky.kind] || ""
     readonly property string iconName: {
-        const night = sky.sky === "night"
+        const night = (sky.sky === "night" || sky.sky === "vorca")
         if (sky.kind === "rain") return "weather-showers"
         if (sky.kind === "snow") return "weather-snow"
         if (sky.kind === "cloudy") return night ? "weather-few-clouds-night" : "weather-clouds"
@@ -44,7 +44,7 @@ PlasmoidItem {
             } else if (source === "skyline-gamemode status") {
                 root.gameMode = out === "on"
             } else if (source === "skyline-update check") {
-                // exit code 10 = a new SkyLine version is out
+                // exit code 10 = a new VorcaOS version is out
                 root.updateText = data["exit code"] === 10 ? out : ""
             }
             disconnectSource(source)

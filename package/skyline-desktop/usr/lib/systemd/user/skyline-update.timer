@@ -1,5 +1,5 @@
 [Unit]
-Description=Check for a new SkyLine version once a day
+Description=Check for a new VorcaOS version once a day
 
 [Timer]
 OnStartupSec=10min

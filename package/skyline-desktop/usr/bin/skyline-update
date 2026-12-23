@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# skyline-update: keep SkyLine itself up to date. (Discover updates Debian and your Flatpak apps.)
+# skyline-update: keep VorcaOS itself up to date. (Discover updates Debian and your Flatpak apps.)
 #
-#   skyline-update check     is a newer SkyLine out?  (exit 0 = up to date, 10 = update available)
+#   skyline-update check     is a newer VorcaOS out?  (exit 0 = up to date, 10 = update available)
 #   skyline-update install   download it, check it, install it
 #   skyline-update notify    check, and show a notification with an "Update now" button
 #   skyline-update system    open Discover's updates page (Debian packages and apps)
 #
-# New versions come from the SkyLine GitHub releases (see /usr/share/skyline/update.conf).
+# New versions come from the VorcaOS GitHub releases (see /usr/share/skyline/update.conf).
 set -euo pipefail
 # shellcheck source=/dev/null
 . "${SKYLINE_LIB:-/usr/lib/skyline}/i18n.sh"
@@ -48,10 +48,10 @@ check() {
 	fi
 	read -r version deb _ <<<"$info"
 	if [[ -n $deb ]] && dpkg --compare-versions "$version" gt "$(installed_version)"; then
-		tf "SkyLine %s is available (you have %s)." "$version" "$(installed_version)"; echo
+		tf "VorcaOS %s is available (you have %s)." "$version" "$(installed_version)"; echo
 		return 10
 	fi
-	tf "SkyLine is up to date (%s)." "$(installed_version)"; echo
+	tf "VorcaOS is up to date (%s)." "$(installed_version)"; echo
 	return 0
 }
 
@@ -63,16 +63,16 @@ install_update() {
 	}
 	read -r version deb sha <<<"$info"
 	if [[ -z $deb ]]; then
-		t "The latest release has no SkyLine package yet. Try again later."; echo
+		t "The latest release has no VorcaOS package yet. Try again later."; echo
 		exit 1
 	fi
 	if ! dpkg --compare-versions "$version" gt "$(installed_version)"; then
-		tf "SkyLine is already up to date (%s)." "$(installed_version)"; echo
+		tf "VorcaOS is already up to date (%s)." "$(installed_version)"; echo
 		exit 0
 	fi
 	tmp=$(mktemp -d)
 	trap 'rm -rf "$tmp"' EXIT
-	tf "Downloading SkyLine %s ..." "$version"; echo
+	tf "Downloading VorcaOS %s ..." "$version"; echo
 	curl -fL --progress-bar -o "$tmp/skyline-desktop_${version}_all.deb" "$deb"
 	if [[ -n $sha ]]; then
 		curl -fsSL -o "$tmp/expected.sha256" "$sha"
@@ -85,10 +85,10 @@ install_update() {
 		fi
 		t "Download checked."; echo
 	fi
-	t "Installing (SkyLine will ask for your password) ..."; echo
+	t "Installing (VorcaOS will ask for your password) ..."; echo
 	pkexec apt-get install -y -o Dpkg::Options::=--force-confnew "$tmp/skyline-desktop_${version}_all.deb"
 	echo
-	tf "SkyLine %s installed. Restart your computer to finish the update." "$version"; echo
+	tf "VorcaOS %s installed. Restart your computer to finish the update." "$version"; echo
 }
 
 notify() {
@@ -103,8 +103,8 @@ notify() {
 	fi
 	echo "$version" >"$STATE_DIR/update-notified"
 	local action
-	action=$(notify-send -a SkyLine -i skyline -A update="$(t "Update now")" -A later="$(t "Later")" \
-		"$(tf "SkyLine %s is ready" "$version")" "$(t "New features and fixes for your desktop.")" 2>/dev/null || true)
+	action=$(notify-send -a VorcaOS -i skyline -A update="$(t "Update now")" -A later="$(t "Later")" \
+		"$(tf "VorcaOS %s is ready" "$version")" "$(t "New features and fixes for your desktop.")" 2>/dev/null || true)
 	if [[ $action == update ]]; then
 		# The full-screen update screen (falls back to a terminal window if it can't start).
 		setsid -f sh -c 'skyline-update-screen || konsole --hold -e skyline-update install' >/dev/null 2>&1

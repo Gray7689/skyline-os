@@ -2,16 +2,16 @@
 widgetStyle=Breeze
 
 [kdeglobals][General]
-ColorScheme=SkyLinePeach
+ColorScheme=SkyLineVorca
 
 [kdeglobals][Icons]
-Theme=breeze
+Theme=breeze-dark
 
 [plasmarc][Theme]
 name=default
 
 [Wallpaper]
-Image=SkyLine-Peach
+Image=SkyLine-Vorca
 
 [KSplash]
 Theme=org.skyline.desktop
@@ -27,6 +27,6 @@ LayoutName=org.kde.breeze.desktop
 
 [kwinrc][org.kde.kdecoration2]
 library=org.kde.kwin.aurorae
-theme=__aurorae__svg__SkyLine-Peach
-ButtonsOnLeft=XIA
-ButtonsOnRight=
+theme=__aurorae__svg__SkyLine-Vorca
+ButtonsOnLeft=
+ButtonsOnRight=IAX

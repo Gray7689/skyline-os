@@ -1,5 +1,5 @@
 """Puff's AI brain: talks to Claude, OpenAI, NVIDIA, Groq, Gemini, OpenRouter, Ollama or any
-OpenAI-compatible server, and lets the model change SkyLine through tools.
+OpenAI-compatible server, and lets the model change VorcaOS through tools.
 
 The API key is stored only in ~/.config/skyline/assistant.conf (readable by the user alone).
 """
@@ -34,7 +34,7 @@ PROVIDERS = {
 }
 
 SYSTEM_PROMPT = (
-    "You are Puff, a small friendly pixel cloud who lives in SkyLine OS, a cute and very customizable Linux "
+    "You are Puff, a small friendly pixel cloud who lives in VorcaOS, a cute and very customizable Linux "
     "desktop (Debian 13 + KDE Plasma 6). You chat with the user about anything, and you change their desktop "
     "with your tools. Never say a change happened unless a tool result confirms it. Keep replies short (one to "
     "four sentences), warm and simple. Reply in the user's language. If no tool can do something on the desktop, "
@@ -42,11 +42,11 @@ SYSTEM_PROMPT = (
 )
 
 TOOLS = [
-    ("set_sky", "Change the desktop sky (SkyLine wallpaper, colors, lock screen). 'auto' follows the time of "
-     "day. Only use it when the user asks for a sky or a SkyLine wallpaper.",
+    ("set_sky", "Change the desktop sky (VorcaOS wallpaper, colors, lock screen). 'auto' follows the time of "
+     "day. Only use it when the user asks for a sky or a VorcaOS wallpaper.",
      {"mode": {"type": "string", "enum": list(sk.SKIES)}}, ["mode"]),
-    ("set_layout", "Change the desktop layout: classic (bar at the bottom), dock (top bar + app dock), minimal, "
-     "shell (SkyLine Shell: top bar + dock with the Cloud Menu and Puff).",
+    ("set_layout", "Change the desktop layout: vorca (VorcaOS: black bar, Start menu with tiles, search, like Windows), classic (bar at the bottom), dock (top bar + app dock), minimal, "
+     "shell (Cloud Shell: top bar + dock with the Cloud Menu and Puff).",
      {"name": {"type": "string", "enum": list(sk.LAYOUTS)}}, ["name"]),
     ("set_taskbar", "Change the taskbar look: auto (follows the sky), black, white, glass (see-through), clear (invisible).",
      {"style": {"type": "string", "enum": list(sk.TASKBARS)}}, ["style"]),
@@ -59,10 +59,10 @@ TOOLS = [
     ("install_apps", "Install apps in a terminal window (may ask for the password). 'nvidia' is the graphics driver.",
      {"apps": {"type": "array", "items": {"type": "string", "enum": list(sk.APPS) + ["nvidia"]}}}, ["apps"]),
     ("keep_own_wallpaper", "on=true: never change the user's own wallpaper (only the colors follow the sky). "
-     "on=false: SkyLine wallpapers again.", {"on": {"type": "boolean"}}, ["on"]),
+     "on=false: VorcaOS wallpapers again.", {"on": {"type": "boolean"}}, ["on"]),
     ("open_app", "Open an app by name, for example files, terminal, browser, store, settings, discord, steam.",
      {"name": {"type": "string"}}, ["name"]),
-    ("update_skyline", "Check for a new SkyLine version and install it (opens the full-screen update screen, may ask "
+    ("update_skyline", "Check for a new VorcaOS version and install it (opens the full-screen update screen, may ask "
      "for the password).",
      {}, []),
 ]
@@ -139,7 +139,7 @@ def _headers(cfg):
     if cfg["api_key"]:
         h["Authorization"] = "Bearer " + cfg["api_key"]
     if cfg["provider"] == "openrouter":
-        h["X-Title"] = "SkyLine Puff"
+        h["X-Title"] = "VorcaOS Puff"
     return h
 
 
@@ -229,7 +229,7 @@ def chat(cfg, history, run_tool, local_actions=None):
         if not tools_problem:
             raise
     done = local_actions() if local_actions else None
-    note = f"\nSkyLine already did this for the user: {done} Mention it briefly." if done else ""
+    note = f"\nVorcaOS already did this for the user: {done} Mention it briefly." if done else ""
     if kind == "anthropic":
         return _anthropic_chat(cfg, history, run_tool, False)
     return _openai_chat(cfg, history, run_tool, False, note)
@@ -240,7 +240,7 @@ def test(cfg):
     return chat(cfg, [{"role": "user", "content": "Say hi in five words or fewer."}], lambda *_: "ok")
 
 
-# ------------------------------------------------------------------ setup window (used by Puff and SkyLine Settings)
+# ------------------------------------------------------------------ setup window (used by Puff and VorcaOS Settings)
 
 def setup_dialog(parent=None):
     """Ask for a provider, key and model. Returns True if the user saved."""

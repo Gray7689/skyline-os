@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0">
+  <kcfgfile name=""/>
+  <group name="General">
+    <entry name="pins" type="StringList">
+      <default>org.kde.dolphin,firefox,com.valvesoftware.Steam,com.discordapp.Discord,com.spotify.Client,skyline-winapps,org.kde.konsole,skyline-settings,org.kde.discover</default>
+    </entry>
+    <entry name="showSearch" type="Bool">
+      <default>true</default>
+    </entry>
+  </group>
+</kcfg>

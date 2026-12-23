@@ -10,8 +10,8 @@ if lspci 2>/dev/null | grep -qi nvidia && ! command -v nvidia-smi >/dev/null 2>&
 	nvidia_choice=(nvidia "$(t "NVIDIA graphics driver (games, external monitors)")" on)
 fi
 
-choices=$(kdialog --title "$(t "SkyLine Apps")" --icon skyline --geometry 480x440 --separate-output --checklist \
-	"$(t "Pick the apps you want. SkyLine installs them for you.")" \
+choices=$(kdialog --title "$(t "VorcaOS Apps")" --icon skyline --geometry 480x440 --separate-output --checklist \
+	"$(t "Pick the apps you want. VorcaOS installs them for you.")" \
 	claude "$(t "Claude (AI assistant)")" on \
 	discord "Discord" on \
 	steam "$(t "Steam (games)")" on \

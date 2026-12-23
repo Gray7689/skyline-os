@@ -1,5 +1,5 @@
 #!/bin/sh
-# Called by "lb clean". Removes generated build state but keeps your SkyLine config.
+# Called by "lb clean". Removes generated build state but keeps your VorcaOS config.
 set -e
 
 lb clean noauto "${@}"

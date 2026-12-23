@@ -1,5 +1,5 @@
 [org.kde.kdecoration2]
-ButtonsOnLeft=XIA
-ButtonsOnRight=
+ButtonsOnLeft=
+ButtonsOnRight=IAX
 library=org.kde.kwin.aurorae
-theme=__aurorae__svg__SkyLine-Peach
+theme=__aurorae__svg__SkyLine-Vorca

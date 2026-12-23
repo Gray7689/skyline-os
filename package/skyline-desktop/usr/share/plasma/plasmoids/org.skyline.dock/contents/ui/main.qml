@@ -1,4 +1,4 @@
-// SkyLine Dock: pinned apps and open windows, with a dot under running apps.
+// VorcaOS Dock: pinned apps and open windows, with a dot under running apps.
 // Built on Plasma's own task model, so windows, launchers and "pin" behave like KDE's task manager.
 import QtQuick
 import QtQuick.Layouts

@@ -3,18 +3,18 @@
     "KPlugin": {
         "Authors": [
             {
-                "Name": "SkyLine"
+                "Name": "VorcaOS"
             }
         ],
         "Category": "Application Launchers",
-        "Description": "SkyLine's start menu: apps, search, the sky and Puff",
+        "Description": "VorcaOS's start menu: apps, search, the sky and Puff",
         "Icon": "skyline",
         "Id": "org.skyline.cloudmenu",
         "License": "GPL-2.0-or-later",
         "Name": "Cloud Menu",
         "Version": "1.3",
         "Name[it]": "Menu Nuvola",
-        "Description[it]": "Il menu di SkyLine: app, ricerca, il cielo e Puff"
+        "Description[it]": "Il menu di VorcaOS: app, ricerca, il cielo e Puff"
     },
     "X-Plasma-API-Minimum-Version": "6.0",
     "X-Plasma-Provides": [

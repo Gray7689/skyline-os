@@ -1,4 +1,4 @@
-// SkyLine layout "Minimal": one small floating bar, centered at the bottom.
+// VorcaOS layout "Minimal": one small floating bar, centered at the bottom.
 var old = panels();
 for (var i = 0; i < old.length; i++) {
     old[i].remove();

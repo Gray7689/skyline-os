@@ -1,5 +1,5 @@
 [Unit]
-Description=SkyLine dynamic sky (wallpaper and colors follow the time of day)
+Description=VorcaOS dynamic sky (wallpaper and colors follow the time of day)
 
 [Service]
 Type=oneshot

@@ -1,5 +1,5 @@
 #!/bin/sh
-# skyline-desktop: turn on SkyLine's timers, refresh icons and the boot splash.
+# skyline-desktop: turn on VorcaOS's timers, refresh icons and the boot splash.
 set -e
 # Lock screen and login screen: rebuilt on install and whenever Breeze changes (see debian/triggers).
 if [ "$1" = configure ] || [ "$1" = triggered ]; then
@@ -11,12 +11,25 @@ if [ "$1" = configure ]; then
 		gtk-update-icon-cache -q -f -t /usr/share/icons/hicolor || true
 		gtk-update-icon-cache -q -f -t /usr/share/icons/SkyLine || true
 	fi
+	# The system's name, only where SkyLine's installer had already set it (never on plain Debian).
+	if grep -qE '^ID=(skyline|vorcaos)$' /usr/lib/os-release 2>/dev/null; then
+		cat >/usr/lib/os-release <<'EOF'
+PRETTY_NAME="VorcaOS 2.0"
+NAME="VorcaOS"
+VERSION_ID="2.0"
+VERSION="2.0 (Debian 13 base)"
+VERSION_CODENAME=trixie
+ID=vorcaos
+ID_LIKE=debian
+LOGO=skyline
+EOF
+	fi
 	if command -v plymouth-set-default-theme >/dev/null 2>&1 && [ -d /usr/share/plymouth/themes/skyline ]; then
 		if [ "$(plymouth-set-default-theme 2>/dev/null || true)" != skyline ]; then
 			plymouth-set-default-theme skyline || true
 			update-initramfs -u || true
-		elif [ -n "${2:-}" ] && dpkg --compare-versions "$2" lt 1.3.0; then
-			# 1.3 adds "SkyLine booting up..." to the boot screen: put the new picture in the boot files.
+		elif [ -n "${2:-}" ] && dpkg --compare-versions "$2" lt 2.0.0; then
+			# 2.0: the black VorcaOS boot screen.
 			update-initramfs -u || true
 		fi
 	fi

@@ -1,8 +1,24 @@
-# SkyLine: everything installed into the system image.
+# VorcaOS: everything installed into the system image.
 # One package per line. Lines starting with # are ignored.
 
-# --- KDE Plasma 6 desktop (Debian's full KDE task: Plasma, Dolphin, Konsole, Kate, Spectacle...)
-task-kde-desktop
+# --- KDE Plasma 6 desktop, without the extras (no mail suite, office suite or games)
+kde-plasma-desktop
+plasma-nm
+plasma-pa
+powerdevil
+bluedevil
+kscreen
+print-manager
+xdg-desktop-portal-kde
+sddm
+firefox-esr
+ark
+gwenview
+okular
+kate
+kcalc
+kde-spectacle
+plasma-discover
 sddm-theme-breeze
 plasma-discover-backend-flatpak
 flatpak
@@ -31,9 +47,10 @@ firmware-linux
 amd64-microcode
 intel-microcode
 
-# --- Italian: Firefox, spell checking and LibreOffice in Italian (KDE and SkyLine already include it)
+# --- Italian: Firefox and spell checking in Italian (KDE and VorcaOS already include it)
 locales
-task-italian-desktop
+firefox-esr-l10n-it
+hunspell-it
 
 # --- Everyday basics
 curl

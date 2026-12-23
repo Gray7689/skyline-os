@@ -1,3 +1,16 @@
+## VorcaOS 2.0
+
+**SkyLine is now VorcaOS: a clean black desktop that feels familiar and runs your Windows apps.**
+- **New desktop:** a flat black taskbar with a Start menu (all apps, pinned tiles, search, power), a search box, Task View and square windows. Right-click an app in Start to pin or unpin it.
+- **New look:** white logo, black theme and wallpaper, black boot, login and lock screens, and smooth animations.
+- **Windows apps and games:** double-click a .exe or .msi file. The first time, VorcaOS offers to install Wine. Direct3D 8-11 games use DXVK and your NVIDIA card when you have one. See VorcaOS Settings > Windows apps.
+- **No bloat:** new VorcaOS USB sticks leave out the office and mail suites. On an installed PC, use Settings > Apps > "Remove apps I don't need"; nothing is removed unless you pick it.
+- **Changed your mind?** Settings > Layout > "Go back to my desktop from before VorcaOS", or run `skyline-layout undo`.
+
+What doesn't run: games with kernel anti-cheat, Microsoft Store apps, and programs that need their own Windows driver. Windows games from Steam run through Steam's Proton.
+
+The package and commands are still called `skyline-...`, so updates from SkyLine 1.x keep working.
+
 ## SkyLine 1.3.2
 
 - After an update, the update screen asks to **restart the computer** ("Restart now" / "Later") instead of logging out, so every part of SkyLine (boot screen, login, drivers) is fresh.

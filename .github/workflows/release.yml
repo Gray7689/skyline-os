@@ -1,10 +1,10 @@
-# Publishes the SkyLine package when its version changes.
+# Publishes the VorcaOS package when its version changes.
 # Bump "Version:" in package/debian/control, push to main, and this workflow:
 #   1. builds skyline-desktop_<version>_all.deb
 #   2. installs it on a clean Debian 13 and opens the apps there
 #   3. publishes GitHub release v<version> (skipped if that release already exists)
-# Installed SkyLine PCs then find the update with "skyline-update" and get a notification.
-name: Release SkyLine package
+# Installed VorcaOS PCs then find the update with "skyline-update" and get a notification.
+name: Release VorcaOS package
 
 on:
   push:
@@ -28,11 +28,11 @@ jobs:
         run: |
           docker run --rm -v "$PWD":/w -w /w debian:trixie bash -euxc '
             apt-get update -qq
-            # The Debian KDE packages that also touch SkyLine files, like a real SkyLine/KDE install.
+            # The Debian KDE packages that also touch VorcaOS files, like a real VorcaOS/KDE install.
             DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends \
               desktop-base sddm sddm-theme-breeze plymouth kinfocenter calamares-settings-debian >/dev/null
             DEBIAN_FRONTEND=noninteractive apt-get install -y ./dist/skyline-desktop_*_all.deb || { tail -n 40 /var/log/dpkg.log; exit 1; }
-            for t in skyline-sky skyline-layout skyline-taskbar skyline-gamemode skyline-play skyline-update skyline-windows; do $t --help >/dev/null; done
+            for t in skyline-sky skyline-layout skyline-taskbar skyline-gamemode skyline-play skyline-update skyline-windows skyline-winapps skyline-trim; do $t --help >/dev/null; done
             skyline-settings --help >/dev/null
             skyline-setup --help >/dev/null
             skyline-update-screen --help >/dev/null
@@ -41,6 +41,11 @@ jobs:
             SKYLINE_LANG=it skyline-assistant --ask "fai notte" | grep -q "Cielo impostato su notte"
             (. /usr/lib/skyline/i18n.sh; SKYLINE_LANG=it; t "Update now") | grep -q "Aggiorna ora"
             test -s /usr/share/locale/it/LC_MESSAGES/plasma_applet_org.skyline.cloudmenu.mo
+            # VorcaOS: layout, theme, Start menu, Windows apps
+            test -f /usr/lib/skyline/layouts/vorca.js && test -f /usr/share/aurorae/themes/SkyLine-Vorca/close.svg
+            test -f /usr/share/color-schemes/SkyLineVorca.colors
+            test -s /usr/share/locale/it/LC_MESSAGES/plasma_applet_org.skyline.vorcastart.mo
+            if skyline-winapps status; then exit 1; fi   # Wine is optional and not installed here
             # Window style, login screen built on Breeze (sddm-theme-breeze is installed above)
             test -f /usr/share/aurorae/themes/SkyLine-Night/decoration.svg
             test -f /usr/share/sddm/themes/skyline/BreezeMain.qml && test -f /usr/share/sddm/themes/skyline/Main.qml
@@ -69,7 +74,7 @@ jobs:
           for i in range(len(U.PAGES)):
               u.go(i); app.processEvents()
           a.close(); s.close(); u.close()
-          print("SkyLine apps open fine on Debian 13")
+          print("VorcaOS apps open fine on Debian 13")
           EOF
           '
 
@@ -83,4 +88,4 @@ jobs:
             exit 0
           fi
           gh release create "v$version" dist/*.deb dist/*.sha256 --target "$GITHUB_SHA" \
-            --title "SkyLine $version" --notes-file package/RELEASE_NOTES.md
+            --title "VorcaOS $version" --notes-file package/RELEASE_NOTES.md

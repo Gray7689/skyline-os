@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""SkyLine Assistant: Puff, a little pixel cloud that changes your desktop when you ask.
+"""VorcaOS Assistant: Puff, a little pixel cloud that changes your desktop when you ask.
 
 Works offline for everyday requests ("make it night", "dock layout", "install discord").
-Add a Claude or Groq API key in SkyLine Settings > Assistant to chat about anything.
+Add a Claude or Groq API key in VorcaOS Settings > Assistant to chat about anything.
 """
 import os
 import re
@@ -22,7 +22,7 @@ from PyQt6.QtWidgets import (QApplication, QFrame, QHBoxLayout, QLabel, QLineEdi
 ASKED_FLAG = sk.CONFIG_DIR / "assistant-asked"
 
 HELP = (tr("I can change your sky (sunrise, day, dusk, night or automatic), the desktop layout "
-        "(classic, dock, minimal, SkyLine Shell), the taskbar (black, white, glass, clear), Game Mode, real weather, "
+        "(VorcaOS, classic, dock, minimal, Cloud Shell), the taskbar (black, white, glass, clear), Game Mode, real weather, "
         "the accent color, and install or open apps. Try: \"make it night\" or \"install discord\"."))
 NO_KEY = (tr("I didn't get that one. I understand requests like \"night sky\", \"dock layout\", "
           "\"clear taskbar\", \"game mode on\" or \"install steam\". To chat about anything, press "
@@ -59,7 +59,7 @@ def local_brain(text):
     if _has(t, "help", "aiuto", "what can you do", "cosa sai fare", "commands", "comandi"):
         return HELP
     if len(t.split()) <= 3 and _has(t, "hi", "hello", "hey", "ciao", "salve", "yo"):
-        return tr("Hi! I'm Puff, your SkyLine cloud.") + " " + HELP
+        return tr("Hi! I'm Puff, your VorcaOS cloud.") + " " + HELP
 
     # Own wallpaper
     if _has(t, "my wallpaper", "my own wallpaper", "mio sfondo", "my background"):
@@ -88,11 +88,13 @@ def local_brain(text):
 
     # Layout
     layout = None
-    if _has(t, "skyline shell", "shell layout", "layout shell", "cloud menu"):
+    if _has(t, "vorca", "vorcaos", "like windows", "come windows", "start menu"):
+        layout = "vorca"
+    elif _has(t, "skyline shell", "shell layout", "layout shell", "cloud menu"):
         layout = "shell"
     elif _has(t, "dock", "mac", "macos"):
         layout = "dock"
-    elif _has(t, "classic", "classico", "like windows", "come windows"):
+    elif _has(t, "classic", "classico"):
         layout = "classic"
     elif _has(t, "minimal", "minimale", "minimalist", "minimalista"):
         layout = "minimal"
@@ -123,7 +125,7 @@ def local_brain(text):
         if color:
             replies.append(sk.set_accent(color))
 
-    # Update SkyLine itself
+    # Update VorcaOS itself
     if _has(t, "update skyline", "skyline update", "aggiorna skyline", "check for updates", "cerca aggiornamenti",
             "updates", "aggiornamenti", "aggiornati", "update yourself"):
         replies.append(sk.update_skyline())
@@ -242,20 +244,20 @@ class AssistantWindow(QWidget):
 
     def __init__(self):
         super().__init__()
-        self.setWindowTitle(tr("SkyLine Assistant"))
+        self.setWindowTitle(tr("VorcaOS Assistant"))
         self.setWindowIcon(QIcon.fromTheme("skyline", QIcon(sk.LOGO)))
         self.resize(420, 640)
 
         header = QFrame()
         header.setObjectName("header")
-        header.setStyleSheet("#header { background: #FFD8CC; border-radius: 16px; }"
-                             "#header QLabel { color: #23264A; background: transparent; }")
+        header.setStyleSheet("#header { background: #161616; border-radius: 16px; }"
+                             "#header QLabel { color: #F5F5F5; background: transparent; }")
         self.puff = Puff()
         name = QLabel("<b style='font-size:16pt'>Puff</b>")
-        self.status = QLabel(tr("Your SkyLine cloud. Ask me to change things!"))
+        self.status = QLabel(tr("Your VorcaOS cloud. Ask me to change things!"))
         self.status.setWordWrap(True)
         self.ai_button = QPushButton()
-        self.ai_button.setStyleSheet("QPushButton { background: #FFFFFF; color: #23264A; border: none;"
+        self.ai_button.setStyleSheet("QPushButton { background: #F5F5F5; color: #000000; border: none;"
                                      " border-radius: 10px; padding: 6px 10px; }")
         self.ai_button.clicked.connect(self.connect_ai)
         text_col = QVBoxLayout()
@@ -278,7 +280,7 @@ class AssistantWindow(QWidget):
         self.scroll.setWidget(holder)
 
         chips = QHBoxLayout()
-        for label, request in [(tr("Night sky"), tr("make it night")), (tr("SkyLine Shell"), tr("skyline shell layout")),
+        for label, request in [(tr("Night sky"), tr("make it night")), (tr("Cloud Shell"), tr("skyline shell layout")),
                                (tr("Clear taskbar"), tr("clear taskbar")), (tr("Game Mode"), tr("game mode on"))]:
             b = QPushButton(tr(label))
             b.setStyleSheet("QPushButton { border: 1px solid palette(mid); border-radius: 12px; padding: 5px 9px; }")
@@ -387,7 +389,7 @@ class AssistantWindow(QWidget):
 
     def on_answer(self, reply):
         self.puff.busy = False
-        self.status.setText(tr("Your SkyLine cloud. Ask me to change things!"))
+        self.status.setText(tr("Your VorcaOS cloud. Ask me to change things!"))
         self.add(reply, mine=False)
 
     def closeEvent(self, event):

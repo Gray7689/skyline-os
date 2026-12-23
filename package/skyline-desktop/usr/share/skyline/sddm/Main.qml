@@ -1,4 +1,4 @@
-// SkyLine login screen: KDE's Breeze login (users, password, sessions) with SkyLine's corner on top.
+// VorcaOS login screen: KDE's Breeze login (users, password, sessions) with VorcaOS's corner on top.
 // BreezeMain.qml is Breeze's own Main.qml, copied next to this file by
 // /usr/lib/skyline/sync-breeze-copies whenever the Breeze login theme is installed or updated.
 import QtQuick

@@ -1,5 +1,5 @@
 ---
-# SkyLine installer branding (Calamares)
+# VorcaOS installer branding (Calamares)
 componentName: skyline
 
 welcomeStyleCalamares: false
@@ -11,13 +11,13 @@ sidebar: widget
 navigation: widget
 
 strings:
-    productName:         SkyLine
-    shortProductName:    SkyLine
-    version:             1.1
-    shortVersion:        1.1
-    versionedName:       SkyLine 1.1
-    shortVersionedName:  SkyLine 1.1
-    bootloaderEntryName: SkyLine
+    productName:         VorcaOS
+    shortProductName:    VorcaOS
+    version:             2.0
+    shortVersion:        2.0
+    versionedName:       VorcaOS 2.0
+    shortVersionedName:  VorcaOS 2.0
+    bootloaderEntryName: VorcaOS
     productUrl:          ""
     supportUrl:          ""
     knownIssuesUrl:      ""
@@ -33,7 +33,7 @@ slideshow:               "show.qml"
 slideshowAPI: 2
 
 style:
-    SidebarBackground:        "#23264A"
+    SidebarBackground:        "#000000"
     SidebarText:              "#FFFFFF"
-    SidebarTextCurrent:       "#23264A"
-    SidebarBackgroundCurrent: "#FFD8CC"
+    SidebarTextCurrent:       "#FFFFFF"
+    SidebarBackgroundCurrent: "#2A2A2A"

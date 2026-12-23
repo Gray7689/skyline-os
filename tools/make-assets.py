@@ -8,6 +8,7 @@ All artwork is drawn here as SVG, so you can tweak colors and re-run.
 import os
 import random
 import subprocess
+import sys
 from pathlib import Path
 
 from PIL import Image
@@ -445,6 +446,8 @@ def main():
     layout_previews(peach)
     render(icon_svg(full=True), INC / "usr/share/skyline/logo.png", 128, 128)
     print("SkyLine assets rendered.")
+    # VorcaOS's own logo and black artwork replace the shared pictures drawn above.
+    subprocess.run([sys.executable, str(ROOT / "tools/make-vorca.py")], check=True)
 
 
 def plymouth_text(out, text="SkyLine booting up…"):

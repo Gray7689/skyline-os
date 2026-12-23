@@ -26,7 +26,7 @@ PY_FILES = [PKG / "usr/bin" / n for n in ("skyline-settings", "skyline-assistant
     [PKG / "usr/lib/skyline" / n for n in ("skyline_common.py", "skyline_ai.py", "skyline_qt.py")]
 SH_FILES = [p for p in (PKG / "usr/bin").iterdir() if p.is_file() and p.read_bytes()[:40].find(b"sh") > 0 and
             b"python" not in p.read_bytes()[:40]] + \
-    [PKG / "usr/lib/skyline" / n for n in ("install-apps", "install-nvidia", "ensure-nonfree", "install-claude")]
+    [PKG / "usr/lib/skyline" / n for n in ("install-apps", "install-nvidia", "install-winapps", "ensure-nonfree", "install-claude")]
 QML_DIRS = [PKG / "usr/share/plasma/plasmoids"]
 LANGS = ["it"]
 

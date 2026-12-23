@@ -1,5 +1,5 @@
-// SkyLine lock screen: KDE's Breeze lock screen (it handles the password and unlocking) with
-// SkyLine's corner on top. BreezeLockScreen.qml is Breeze's own LockScreen.qml, copied next to this
+// VorcaOS lock screen: KDE's Breeze lock screen (it handles the password and unlocking) with
+// VorcaOS's corner on top. BreezeLockScreen.qml is Breeze's own LockScreen.qml, copied next to this
 // file by /usr/lib/skyline/sync-breeze-copies whenever Breeze is installed or updated.
 import QtQuick
 

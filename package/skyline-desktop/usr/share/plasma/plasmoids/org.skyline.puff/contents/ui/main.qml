@@ -1,4 +1,4 @@
-// Puff in the taskbar: a little animated pixel cloud. Click it to chat with the SkyLine Assistant.
+// Puff in the taskbar: a little animated pixel cloud. Click it to chat with the VorcaOS Assistant.
 import QtQuick
 import QtQuick.Layouts
 import org.kde.plasma.plasmoid
@@ -10,7 +10,7 @@ PlasmoidItem {
 
     preferredRepresentation: compactRepresentation
     toolTipMainText: "Puff"
-    toolTipSubText: i18n("Your SkyLine Assistant. Click to chat.")
+    toolTipSubText: i18n("Your VorcaOS Assistant. Click to chat.")
 
     P5Support.DataSource {
         id: shell

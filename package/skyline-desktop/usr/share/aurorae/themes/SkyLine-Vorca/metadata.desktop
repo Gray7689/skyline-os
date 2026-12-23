@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=VorcaOS Black
+Comment=VorcaOS window style: flat and square
+X-KDE-PluginInfo-Author=VorcaOS
+X-KDE-PluginInfo-Name=SkyLine-Vorca
+X-KDE-PluginInfo-Version=1.3
+X-KDE-PluginInfo-License=GPL-2.0-or-later
+X-KDE-ServiceTypes=KWin/Decoration

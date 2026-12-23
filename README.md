@@ -1,12 +1,21 @@
-# SkyLine OS
+# VorcaOS
 
-SkyLine is a cute, very customizable desktop operating system: **KDE Plasma 6** on top of **Debian 13**.
-It boots with **Secure Boot on**, runs the official **Claude app**, and its sky follows your day:
-peach at sunrise, blue at noon, lavender at dusk, starry at night.
+VorcaOS (SkyLine OS until version 1.3) is a clean, black desktop operating system that feels familiar if you
+come from Windows, and runs Windows apps: **KDE Plasma 6** on top of **Debian 13**. It boots with **Secure Boot on**.
 
 This folder is the whole recipe. One command turns it into an ISO you can put on a USB stick.
+The package, commands and folders keep their `skyline-` names, so installed PCs keep getting updates.
 
-## What's in SkyLine 1.3
+## New in VorcaOS 2.0
+
+| | |
+|---|---|
+| **Desktop** | Black taskbar, Start menu with pinned tiles, search, Task View, square windows, smooth animations. `skyline-layout undo` goes back. |
+| **Windows apps** | Double-click a `.exe` or `.msi`. Uses Wine, with DXVK and the NVIDIA card for games. Not everything works: no kernel anti-cheat, Store apps or Windows drivers. |
+| **No bloat** | The ISO has no office or mail suite. `skyline-trim` removes apps you pick. |
+| **Artwork** | `tools/make-vorca.py` draws the logo, wallpaper, boot and installer pictures. |
+
+## Also included, from SkyLine 1.3
 
 | | |
 |---|---|
@@ -36,7 +45,7 @@ Build one in Actions > **Build SkyLine ISO**, then run **Publish SkyLine ISO** w
 (On 1.1 or newer, just run `skyline-update install`.)
 
 ```
-curl -LO https://github.com/Gray7689/skyline-os/releases/download/v1.3.2/skyline-desktop_1.3.2_all.deb
+curl -LO https://github.com/Gray7689/skyline-os/releases/download/v2.0.0/skyline-desktop_2.0.0_all.deb
 sudo apt install ./skyline-desktop_1.3.2_all.deb
 ```
 Log out and back in. From now on SkyLine tells you when a new version is out.
